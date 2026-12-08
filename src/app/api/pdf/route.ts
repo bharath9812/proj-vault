@@ -1,12 +1,16 @@
 import { NextResponse, NextRequest } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { requireAuthenticatedUser } from '@/lib/auth/server-auth';
 
 /**
- * API Route: GET /api/pdf?file=BIOphore.drawio.pdf
- * Serves actual PDF files from temp-project-data/ directory.
+ * API Route: GET /api/pdf?file=example.pdf
+ * Serves local PDF files from temp-project-data/ directory for authenticated users.
  */
 export async function GET(request: NextRequest) {
+  const auth = await requireAuthenticatedUser();
+  if (auth.errorResponse) return auth.errorResponse;
+
   try {
     const { searchParams } = new URL(request.url);
     const fileName = searchParams.get('file');

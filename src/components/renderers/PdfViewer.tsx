@@ -27,7 +27,17 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
   const [pdfSrc, setPdfSrc] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const activeBlobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen]);
 
   // Helper to convert Base64 data URI or raw string to a clean PDF Blob URL
   const createPdfBlobUrlFromDataUri = (dataUri: string): string => {
@@ -155,48 +165,63 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
   const embeddedSrc = pdfSrc ? (pdfSrc.includes('#') ? pdfSrc : `${pdfSrc}#toolbar=1&navpanes=0&scrollbar=1&view=FitH`) : '';
 
   return (
-    <div className="flex flex-col gap-2 w-full h-full flex-1 min-h-0">
-      {/* ── Toolbar ────────────────────────────────────────────────── */}
-      <div className="flex justify-between items-center border-b border-[#c5c6ce] pb-2 shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-[#c62828]">
-            picture_as_pdf
-          </span>
-          <div>
-            <h4 className="text-xs font-bold text-[#05162e] flex items-center gap-1.5">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[100] bg-white flex flex-col w-screen h-screen overflow-hidden'
+          : 'flex flex-col w-full h-full flex-1 min-h-0'
+      }
+    >
+      {/* ── Slim PDF Toolbar ────────────────────────────────────────── */}
+      <div className="px-3 py-1.5 bg-[#fafaf9] border-b border-stone-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          {isFullscreen && (
+            <span className="text-xs font-semibold text-stone-900 font-mono truncate max-w-[280px]">
               {fileName}
-              <span className="px-1.5 py-0.5 bg-[#c62828] text-white text-[10px] font-mono rounded">
-                PDF
-              </span>
-            </h4>
-            <p className="text-[10px] text-[#44474d]">
-              Universal PDF Viewer • Chrome • Edge • Safari • Firefox
-            </p>
-          </div>
+            </span>
+          )}
+          <span className="px-1.5 py-0.5 bg-white border border-stone-200 text-stone-700 text-[10px] font-mono font-semibold rounded">
+            PDF Blueprint
+          </span>
         </div>
 
-        <div className="flex items-center gap-1">
-          {/* Open in new tab for full browser PDF experience */}
+        <div className="flex items-center gap-1.5">
           {pdfSrc && (
             <a
               href={pdfSrc}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 bg-[#eceef1] text-[#05162e] hover:bg-[#c5c6ce] rounded text-xs font-semibold transition-colors border border-[#c5c6ce] flex items-center gap-1"
-              title="Open in new tab for full-screen PDF controls"
+              className="px-2.5 py-1 bg-white text-stone-700 hover:bg-stone-100 rounded text-[11px] font-semibold transition-colors border border-stone-300 flex items-center gap-1"
+              title="Open in new tab"
             >
               <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-              <span>Full Screen</span>
+              <span className="hidden sm:inline">New Tab</span>
             </a>
           )}
 
-          {/* Download */}
           <button
+            type="button"
             onClick={onDownload}
-            className="px-3 py-1 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-xs font-bold transition-colors flex items-center gap-1 shadow-sm"
+            className="px-2.5 py-1 bg-white text-stone-700 hover:bg-stone-100 rounded text-[11px] font-semibold transition-colors border border-stone-300 flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[14px]">download</span>
-            <span>Download PDF</span>
+            <span className="hidden sm:inline">Download</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((prev) => !prev)}
+            className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
+              isFullscreen
+                ? 'bg-[#8c3f23] text-white hover:bg-[#71311a]'
+                : 'bg-stone-900 text-white hover:bg-stone-800'
+            }`}
+            title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Expand PDF Full Screen'}
+          >
+            <span className="material-symbols-outlined text-[15px]">
+              {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+            </span>
+            <span>{isFullscreen ? 'Exit Full Screen' : 'Full Screen'}</span>
           </button>
         </div>
       </div>
@@ -204,7 +229,7 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
       {/* ── PDF Embed Container ────────────────────────────────────── */}
       <div
         ref={containerRef}
-        className="flex-1 bg-[#525659] rounded-lg overflow-hidden relative min-h-[620px] flex flex-col"
+        className="flex-1 bg-stone-700 overflow-hidden relative min-h-0 flex flex-col"
       >
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#525659]">
@@ -219,7 +244,7 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
             <span className="text-sm font-bold text-red-300 text-center max-w-md px-4">{error}</span>
             <button
               onClick={onDownload}
-              className="mt-2 px-4 py-1.5 bg-[#005FB7] text-white rounded text-xs font-bold hover:bg-[#05162e] transition-colors"
+              className="mt-2 px-4 py-1.5 bg-[#1c1917] text-white rounded text-xs font-bold hover:bg-[#292524] transition-colors"
             >
               Download PDF Instead
             </button>
@@ -230,13 +255,13 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
           <object
             data={embeddedSrc}
             type="application/pdf"
-            className="w-full h-full min-h-[620px] border-0 flex-1 block"
+            className="w-full h-full border-0 flex-1 block min-h-0"
             title={`PDF Viewer - ${fileName}`}
             style={{ background: '#525659' }}
           >
             <iframe
               src={embeddedSrc}
-              className="w-full h-full min-h-[620px] border-0 flex-1 block"
+              className="w-full h-full border-0 flex-1 block min-h-0"
               title={`PDF Viewer - ${fileName}`}
               style={{ background: '#525659' }}
             >
@@ -244,7 +269,7 @@ export function PdfViewer({ fileName, fileDataUrl, onDownload }: PdfViewerProps)
                 <p className="text-sm font-semibold mb-3">Your browser does not support embedded PDF viewing.</p>
                 <button
                   onClick={onDownload}
-                  className="px-4 py-2 bg-[#005FB7] text-white rounded font-bold hover:bg-[#05162e] transition-colors"
+                  className="px-4 py-2 bg-[#1c1917] text-white rounded font-bold hover:bg-[#292524] transition-colors"
                 >
                   Download {fileName}
                 </button>

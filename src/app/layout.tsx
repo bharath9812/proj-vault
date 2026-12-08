@@ -4,9 +4,9 @@ import './globals.css';
 import { AppShell } from '@/components/layout/AppShell';
 
 export const metadata: Metadata = {
-  title: 'Velocis Engineering - EKMS Enterprise Repository',
+  title: 'Velocis EKMS — Enterprise Engineering Knowledge Platform',
   description:
-    'Enterprise Engineering Knowledge Management System for technical project documentation, versioning, search, and CAD/BIM asset viewers.',
+    'Enterprise Engineering Knowledge Management System for technical project documentation, versioning, hardware PIM, and CAD/BIM asset viewers.',
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         <link
@@ -32,7 +32,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#f7f9fc] text-[#191c1e] antialiased flex h-screen overflow-hidden">
+      <body className="bg-[#f3f2ee] text-[#1c1917] antialiased flex h-screen overflow-hidden">
         <AppShell>{children}</AppShell>
       </body>
     </html>

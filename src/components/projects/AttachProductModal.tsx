@@ -207,25 +207,29 @@ export function AttachProductModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white border border-[#c5c6ce] rounded-lg shadow-2xl w-full max-w-6xl h-[90vh] max-h-[850px] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="bg-white border border-stone-200 rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] max-h-[850px] flex flex-col overflow-hidden">
         
         {/* Top Header Bar */}
-        <div className="bg-[#05162e] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#1b2b44] shrink-0">
+        <div className="bg-stone-50 px-5 py-3.5 flex items-center justify-between border-b border-stone-200 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#005FB7] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[#fbf3ef] border border-stone-300 text-[#8c3f23] flex items-center justify-center font-semibold text-xs shrink-0">
               <span className="material-symbols-outlined text-[18px]">inventory_2</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-white tracking-wide">
+                <h3 className="text-sm font-semibold text-stone-900">
                   Attach Hardware & Products from Library
                 </h3>
-                <span className="bg-[#1b2b44] text-[#9ec2ff] text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-[#384762]">
+                <span className="bg-white text-[#8c3f23] text-[10px] font-mono font-semibold px-2 py-0.5 rounded border border-stone-200">
                   {projectCode}
                 </span>
               </div>
-              <p className="text-[11px] text-[#8392b0] truncate max-w-xl">
+              <p className="text-xs text-stone-500 truncate max-w-xl">
                 Search verified enterprise catalog specifications and attach to {projectName}
               </p>
             </div>
@@ -236,15 +240,16 @@ export function AttachProductModal({
               href="/library"
               target="_blank"
               rel="noreferrer"
-              className="text-[11px] font-bold text-[#9ec2ff] hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded transition-colors flex items-center gap-1 border border-white/10"
+              className="text-xs font-semibold text-[#8c3f23] hover:bg-stone-100 bg-white px-2.5 py-1.5 rounded-md transition-colors flex items-center gap-1 border border-stone-200"
               title="Open full product catalog in new tab"
             >
-              <span>Explore /library</span>
+              <span>Explore Library</span>
               <span className="material-symbols-outlined text-[13px]">open_in_new</span>
             </a>
             <button
+              type="button"
               onClick={onClose}
-              className="text-white/70 hover:text-white hover:bg-white/10 p-1.5 rounded transition-colors"
+              className="text-stone-400 hover:text-stone-700 hover:bg-stone-200/70 p-1.5 rounded-md transition-colors"
               title="Close modal"
             >
               <span className="material-symbols-outlined text-[20px]">close</span>
@@ -253,36 +258,34 @@ export function AttachProductModal({
         </div>
 
         {/* Filter & Search Toolbar */}
-        <div className="bg-[#f7f9fc] border-b border-[#c5c6ce] px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          {/* Search Input with Spec & Substring Support */}
-          <div className="relative flex-1 min-w-[280px]">
-            <span className="material-symbols-outlined absolute left-3 top-2.5 text-[17px] text-[#75777e]">
+        <div className="bg-white border-b border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="relative flex-1 min-w-[260px]">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-stone-400">
               search
             </span>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by model, brand, SKU, or specs (e.g. 120fps, 4.2mp, 4K60, PoE+, Dante)..."
-              className="w-full pl-9 pr-8 py-1.5 bg-white border border-[#c5c6ce] focus:border-[#005FB7] focus:ring-1 focus:ring-[#005FB7] rounded text-xs text-[#191c1e] placeholder-[#75777e] outline-hidden transition-all shadow-xs"
+              placeholder="Search by model, brand, SKU, or specs (e.g. 120fps, 4K60, PoE+, Dante)..."
+              className="w-full pl-9 pr-8 py-1.5 bg-stone-50 focus:bg-white border border-stone-300 focus:border-[#8c3f23] focus:ring-2 focus:ring-[#8c3f23]/15 rounded-md text-xs text-stone-900 placeholder-stone-400 outline-hidden transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2 text-[#75777e] hover:text-[#191c1e]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
               >
                 <span className="material-symbols-outlined text-[15px]">close</span>
               </button>
             )}
           </div>
 
-          {/* Facet Dropdowns */}
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            {/* Category Filter */}
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1.5 text-xs text-[#05162e] font-semibold focus:border-[#005FB7] outline-hidden"
+              className="bg-stone-50 border border-stone-300 rounded-md px-2.5 py-1.5 text-xs text-stone-900 font-medium focus:border-[#8c3f23] outline-hidden"
             >
               <option value="all">All Categories ({categories.length})</option>
               {categories.map((c) => (
@@ -292,11 +295,10 @@ export function AttachProductModal({
               ))}
             </select>
 
-            {/* Brand Filter */}
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1.5 text-xs text-[#05162e] font-semibold focus:border-[#005FB7] outline-hidden"
+              className="bg-stone-50 border border-stone-300 rounded-md px-2.5 py-1.5 text-xs text-stone-900 font-medium focus:border-[#8c3f23] outline-hidden"
             >
               <option value="all">All Brands ({brands.length})</option>
               {brands.map((b) => (
@@ -306,35 +308,36 @@ export function AttachProductModal({
               ))}
             </select>
 
-            {/* View Tab Switcher (Mobile/Compact Toggle) */}
-            <div className="flex bg-[#e6e8eb] p-0.5 rounded text-xs font-bold shrink-0">
+            <div className="flex bg-stone-100 border border-stone-200 p-0.5 rounded-md text-xs font-semibold shrink-0">
               <button
+                type="button"
                 onClick={() => setActiveTab('catalog')}
-                className={`px-3 py-1 rounded transition-colors flex items-center gap-1 ${
+                className={`px-3 py-1 rounded transition-colors flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'catalog'
-                    ? 'bg-white text-[#05162e] shadow-xs'
-                    : 'text-[#44474d] hover:text-[#05162e]'
+                    ? 'bg-white text-stone-900 shadow-2xs'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <span>Catalog</span>
-                <span className="text-[10px] bg-[#d6e3ff] text-[#001b3c] px-1 rounded font-mono">
+                <span className="text-[10px] bg-stone-100 text-[#8c3f23] px-1.5 rounded font-mono tabular-nums">
                   {filteredProducts.length}
                 </span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('staged')}
-                className={`px-3 py-1 rounded transition-colors flex items-center gap-1 ${
+                className={`px-3 py-1 rounded transition-colors flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'staged'
-                    ? 'bg-[#005FB7] text-white shadow-xs'
-                    : 'text-[#44474d] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white shadow-2xs'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <span>Selected</span>
                 <span
-                  className={`text-[10px] px-1 rounded font-mono ${
+                  className={`text-[10px] px-1.5 rounded font-mono tabular-nums ${
                     stagedCount > 0
-                      ? 'bg-white text-[#005FB7] font-bold'
-                      : 'bg-[#d8dadd] text-[#44474d]'
+                      ? 'bg-white text-[#8c3f23] font-semibold'
+                      : 'bg-stone-200 text-stone-600'
                   }`}
                 >
                   {stagedCount}
@@ -344,27 +347,27 @@ export function AttachProductModal({
           </div>
         </div>
 
-        {/* Modal Main Body (2-Pane Grid: Left Catalog, Right Staged Tray) */}
-        <div className="flex-1 flex overflow-hidden bg-[#f7f9fc]">
+        {/* Modal Main Body */}
+        <div className="flex-1 flex overflow-hidden bg-[#fafaf9]">
           {/* Left Pane: Catalog Browser */}
           <div
-            className={`flex-1 flex flex-col overflow-y-auto p-4 border-r border-[#c5c6ce] ${
+            className={`flex-1 flex flex-col overflow-y-auto p-4 border-r border-stone-300 ${
               activeTab === 'staged' ? 'hidden md:flex' : 'flex'
             }`}
           >
             {loading ? (
-              <div className="flex flex-col items-center justify-center flex-1 py-16 text-[#44474d] gap-2">
-                <span className="material-symbols-outlined text-[36px] animate-spin text-[#005FB7]">
+              <div className="flex flex-col items-center justify-center flex-1 py-16 text-[#57534e] gap-2">
+                <span className="material-symbols-outlined text-[36px] animate-spin text-[#8c3f23]">
                   progress_activity
                 </span>
                 <p className="text-xs font-semibold">Loading Hardware Library Catalog...</p>
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center flex-1 py-16 text-center text-[#44474d] gap-2">
-                <span className="material-symbols-outlined text-[40px] text-[#75777e]">
+              <div className="flex flex-col items-center justify-center flex-1 py-16 text-center text-[#57534e] gap-2">
+                <span className="material-symbols-outlined text-[40px] text-stone-500">
                   search_off
                 </span>
-                <h4 className="text-sm font-bold text-[#05162e]">No Hardware Found</h4>
+                <h4 className="text-sm font-bold text-[#1c1917]">No Hardware Found</h4>
                 <p className="text-xs max-w-sm">
                   No products matched &quot;{searchQuery}&quot;. Try adjusting your filters or search keywords.
                 </p>
@@ -374,7 +377,7 @@ export function AttachProductModal({
                     setSelectedBrand('all');
                     setSelectedCategory('all');
                   }}
-                  className="mt-2 text-xs font-bold text-[#005FB7] hover:underline"
+                  className="mt-2 text-xs font-bold text-[#8c3f23] hover:underline"
                 >
                   Reset all filters
                 </button>
@@ -409,14 +412,14 @@ export function AttachProductModal({
                     <div
                       key={p.id}
                       onClick={() => handleToggleStage(p)}
-                      className={`group relative bg-white border rounded p-3 flex gap-3 transition-all cursor-pointer select-none hover:shadow-md ${
+                      className={`group relative bg-white border rounded-lg p-3 flex gap-3 transition-all cursor-pointer select-none shadow-2xs ${
                         isStaged
-                          ? 'border-[#005FB7] ring-1 ring-[#005FB7] bg-[#f2f7ff]'
-                          : 'border-[#c5c6ce] hover:border-[#005FB7]'
+                          ? 'border-[#8c3f23] ring-2 ring-[#8c3f23]/20 bg-stone-100/40'
+                          : 'border-stone-200 hover:border-stone-400'
                       }`}
                     >
                       {/* Product Thumbnail */}
-                      <div className="w-16 h-16 rounded bg-[#f2f4f7] border border-[#e6e8eb] shrink-0 overflow-hidden flex items-center justify-center p-1 relative">
+                      <div className="w-16 h-16 rounded-md bg-white border border-stone-200 shrink-0 overflow-hidden flex items-center justify-center p-1 relative">
                         {p.hero_image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -425,13 +428,13 @@ export function AttachProductModal({
                             className="w-full h-full object-contain"
                           />
                         ) : (
-                          <span className="material-symbols-outlined text-[24px] text-[#75777e]">
+                          <span className="material-symbols-outlined text-[24px] text-stone-500">
                             devices
                           </span>
                         )}
                         {isAlreadyInProject && (
                           <span
-                            className="absolute top-0 right-0 bg-[#05162e] text-white text-[8px] font-bold px-1 rounded-bl"
+                            className="absolute top-0 right-0 bg-[#1c1917] text-white text-[8px] font-bold px-1 rounded-bl"
                             title="Already attached to this project"
                           >
                             IN USE
@@ -443,26 +446,26 @@ export function AttachProductModal({
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#005FB7] font-mono truncate">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c3f23] font-mono truncate">
                               {p.brand?.name || 'Hardware'} • {p.category?.name || 'System'}
                             </span>
                             <span
                               className={`text-[9px] font-mono px-1.5 py-0.2 rounded font-bold ${
                                 isStaged
-                                  ? 'bg-[#005FB7] text-white'
-                                  : 'bg-[#eceef1] text-[#44474d]'
+                                  ? 'bg-[#1c1917] text-white'
+                                  : 'bg-[#faf9f6] text-[#57534e]'
                               }`}
                             >
                               {isStaged ? 'SELECTED' : '+ SELECT'}
                             </span>
                           </div>
 
-                          <h4 className="text-xs font-bold text-[#05162e] truncate group-hover:text-[#005FB7] transition-colors mt-0.5">
+                          <h4 className="text-xs font-bold text-[#1c1917] truncate group-hover:text-[#8c3f23] transition-colors mt-0.5">
                             {p.model_name}
                           </h4>
 
                           {p.sku_part_number && (
-                            <p className="text-[10px] font-mono text-[#75777e] truncate">
+                            <p className="text-[10px] font-mono text-stone-500 truncate">
                               SKU: {p.sku_part_number}
                             </p>
                           )}
@@ -473,13 +476,13 @@ export function AttachProductModal({
                           {highlightSpecs.slice(0, 2).map((sp, idx) => (
                             <span
                               key={idx}
-                              className="text-[9px] font-mono bg-[#f2f4f7] border border-[#e0e3e6] text-[#44474d] px-1.5 py-0.5 rounded truncate max-w-[180px]"
+                              className="text-[9px] font-mono bg-[#faf9f6] border border-stone-200 text-[#57534e] px-1.5 py-0.5 rounded truncate max-w-[180px]"
                             >
                               {sp}
                             </span>
                           ))}
                           {p.room_size && (
-                            <span className="text-[9px] font-mono bg-[#d6e3ff] text-[#001b3c] px-1.5 py-0.5 rounded">
+                            <span className="text-[9px] font-mono bg-[#faf9f6] text-stone-800 px-1.5 py-0.5 rounded">
                               {p.room_size}
                             </span>
                           )}
@@ -494,24 +497,25 @@ export function AttachProductModal({
 
           {/* Right Pane: Staged Items & System Assignment Details */}
           <div
-            className={`w-full md:w-[380px] bg-white flex flex-col overflow-hidden shrink-0 border-l border-[#c5c6ce] ${
+            className={`w-full md:w-[380px] bg-white flex flex-col overflow-hidden shrink-0 border-l border-stone-300 ${
               activeTab === 'catalog' ? 'hidden md:flex' : 'flex'
             }`}
           >
             {/* Staged Header */}
-            <div className="bg-[#f2f4f7] px-4 py-2.5 border-b border-[#c5c6ce] flex justify-between items-center shrink-0">
+            <div className="bg-stone-50 px-4 py-3 border-b border-stone-200 flex justify-between items-center shrink-0">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#005FB7]">
+                <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">
                   checklist
                 </span>
-                <h4 className="text-xs font-bold text-[#05162e] uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-stone-900 uppercase tracking-wider">
                   Selected Hardware ({stagedCount})
                 </h4>
               </div>
               {stagedCount > 0 && (
                 <button
+                  type="button"
                   onClick={() => setStagedMap({})}
-                  className="text-[10px] font-bold text-[#ba1a1a] hover:underline"
+                  className="text-xs font-semibold text-rose-600 hover:underline"
                 >
                   Clear all
                 </button>
@@ -521,7 +525,7 @@ export function AttachProductModal({
             {/* Staged List Items */}
             <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
               {stagedCount === 0 ? (
-                <div className="flex flex-col items-center justify-center flex-1 py-12 text-center text-[#75777e] gap-2">
+                <div className="flex flex-col items-center justify-center flex-1 py-12 text-center text-stone-500 gap-2">
                   <span className="material-symbols-outlined text-[36px] opacity-40">
                     add_shopping_cart
                   </span>
@@ -534,15 +538,15 @@ export function AttachProductModal({
                 stagedList.map((item) => (
                   <div
                     key={item.product.id}
-                    className="bg-[#f7f9fc] border border-[#c5c6ce] rounded p-3 flex flex-col gap-2 relative shadow-xs"
+                    className="bg-[#faf9f6] border border-stone-300 rounded p-3 flex flex-col gap-2 relative shadow-xs"
                   >
                     {/* Item Title & Remove */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#005FB7] font-mono">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#8c3f23] font-mono">
                           {item.product.brand?.name}
                         </span>
-                        <h5 className="text-xs font-bold text-[#05162e] truncate">
+                        <h5 className="text-xs font-bold text-[#1c1917] truncate">
                           {item.product.model_name}
                         </h5>
                       </div>
@@ -552,7 +556,7 @@ export function AttachProductModal({
                           e.stopPropagation();
                           handleToggleStage(item.product);
                         }}
-                        className="text-[#75777e] hover:text-[#ba1a1a] p-1 rounded transition-colors"
+                        className="text-stone-500 hover:text-[#842921] p-1 rounded transition-colors"
                         title="Remove from selection"
                       >
                         <span className="material-symbols-outlined text-[14px]">close</span>
@@ -562,22 +566,22 @@ export function AttachProductModal({
                     {/* Quantity Stepper & System Role */}
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <div>
-                        <label className="text-[10px] font-bold text-[#44474d] block mb-0.5">
+                        <label className="text-[10px] font-bold text-[#57534e] block mb-0.5">
                           Quantity
                         </label>
-                        <div className="flex items-center border border-[#c5c6ce] bg-white rounded overflow-hidden">
+                        <div className="flex items-center border border-stone-300 bg-white rounded overflow-hidden">
                           <button
                             onClick={() => handleUpdateQuantity(item.product.id, -1)}
-                            className="px-2 py-1 bg-[#f2f4f7] hover:bg-[#e0e3e6] text-xs font-bold text-[#05162e] transition-colors"
+                            className="px-2 py-1 bg-[#faf9f6] hover:bg-[#e7e5e4] text-xs font-bold text-[#1c1917] transition-colors"
                           >
                             -
                           </button>
-                          <span className="flex-1 text-center font-mono text-xs font-bold text-[#05162e]">
+                          <span className="flex-1 text-center font-mono text-xs font-bold text-[#1c1917]">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => handleUpdateQuantity(item.product.id, 1)}
-                            className="px-2 py-1 bg-[#f2f4f7] hover:bg-[#e0e3e6] text-xs font-bold text-[#05162e] transition-colors"
+                            className="px-2 py-1 bg-[#faf9f6] hover:bg-[#e7e5e4] text-xs font-bold text-[#1c1917] transition-colors"
                           >
                             +
                           </button>
@@ -585,7 +589,7 @@ export function AttachProductModal({
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-bold text-[#44474d] block mb-0.5">
+                        <label className="text-[10px] font-bold text-[#57534e] block mb-0.5">
                           Location Tag
                         </label>
                         <input
@@ -595,14 +599,14 @@ export function AttachProductModal({
                             handleUpdateField(item.product.id, 'location_tag', e.target.value)
                           }
                           placeholder="e.g. Rack A - 04U"
-                          className="w-full px-2 py-1 bg-white border border-[#c5c6ce] focus:border-[#005FB7] rounded text-xs text-[#05162e] outline-hidden"
+                          className="w-full px-2 py-1 bg-white border border-stone-300 focus:border-[#8c3f23] rounded text-xs text-[#1c1917] outline-hidden"
                         />
                       </div>
                     </div>
 
                     {/* System Role */}
                     <div>
-                      <label className="text-[10px] font-bold text-[#44474d] block mb-0.5">
+                      <label className="text-[10px] font-bold text-[#57534e] block mb-0.5">
                         System Role / Description
                       </label>
                       <input
@@ -612,7 +616,7 @@ export function AttachProductModal({
                           handleUpdateField(item.product.id, 'system_role', e.target.value)
                         }
                         placeholder="e.g. Main PTZ Tracking Camera"
-                        className="w-full px-2 py-1 bg-white border border-[#c5c6ce] focus:border-[#005FB7] rounded text-xs text-[#05162e] outline-hidden"
+                        className="w-full px-2 py-1 bg-white border border-stone-300 focus:border-[#8c3f23] rounded text-xs text-[#1c1917] outline-hidden"
                       />
                     </div>
                   </div>
@@ -621,10 +625,10 @@ export function AttachProductModal({
             </div>
 
             {/* Bottom Commit Action Bar */}
-            <div className="p-3 bg-[#f2f4f7] border-t border-[#c5c6ce] flex items-center justify-between gap-2 shrink-0">
-              <div className="text-[11px] text-[#44474d]">
-                <span className="font-bold text-[#05162e]">{stagedCount}</span> item(s) •{' '}
-                <span className="font-bold text-[#05162e]">
+            <div className="p-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-2 shrink-0">
+              <div className="text-xs text-stone-600 tabular-nums">
+                <span className="font-semibold text-stone-900">{stagedCount}</span> item(s) •{' '}
+                <span className="font-semibold text-stone-900">
                   {stagedList.reduce((acc, it) => acc + it.quantity, 0)}
                 </span>{' '}
                 units
@@ -634,7 +638,7 @@ export function AttachProductModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3 py-1.5 text-xs font-semibold text-[#44474d] hover:bg-[#e0e3e6] rounded transition-colors"
+                  className="px-3 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-300 hover:bg-stone-100 rounded-md transition-colors"
                 >
                   Cancel
                 </button>
@@ -642,10 +646,10 @@ export function AttachProductModal({
                   type="button"
                   disabled={stagedCount === 0 || submitting}
                   onClick={handleConfirmAttach}
-                  className={`px-4 py-1.5 text-xs font-bold text-white rounded transition-colors flex items-center gap-1.5 shadow-sm ${
+                  className={`px-4 py-1.5 text-xs font-semibold text-white rounded-md transition-colors flex items-center gap-1.5 shadow-xs ${
                     stagedCount === 0 || submitting
-                      ? 'bg-[#75777e] opacity-50 cursor-not-allowed'
-                      : 'bg-[#005FB7] hover:bg-[#05162e]'
+                      ? 'bg-stone-400 opacity-50 cursor-not-allowed'
+                      : 'bg-[#1c1917] hover:bg-[#292524]'
                   }`}
                 >
                   {submitting ? (

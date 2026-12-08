@@ -1,11 +1,11 @@
 import React from 'react';
-import { ProductCatalogClient } from '@/components/library/ProductCatalogClient';
+import { TemplatesClient } from '@/components/templates/TemplatesClient';
 
 export const metadata = {
-  title: 'Engineering Templates & Catalog | Velocis EKMS',
-  description: 'Standardized engineering templates and hardware specifications.',
+  title: 'Engineering Templates & Reference Architectures | Velocis EKMS',
+  description: 'Standardized engineering templates, BOQ sheets, and schematic baselines.',
 };
 
 export default function TemplatesPage() {
-  return <ProductCatalogClient />;
+  return <TemplatesClient />;
 }

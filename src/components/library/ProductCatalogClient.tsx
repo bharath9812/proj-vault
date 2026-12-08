@@ -7,6 +7,13 @@ import { ProductDetailsModal } from './ProductDetailsModal';
 import { AddProductModal } from './AddProductModal';
 import { ManageTaxonomyModal } from './ManageTaxonomyModal';
 import { TopHeader } from '@/components/layout/TopHeader';
+import { AppFooter } from '@/components/layout/AppFooter';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { AlertBanner } from '@/components/ui/AlertBanner';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 // ============================================================================
 // Enterprise 2-Tier Caching Architecture for Hardware Catalog & Library
@@ -69,6 +76,7 @@ export function ProductCatalogClient() {
   const [isManageTaxonomyOpen, setIsManageTaxonomyOpen] = useState<boolean>(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -192,8 +200,7 @@ export function ProductCatalogClient() {
 
   useEffect(() => {
     loadData();
-    fetchFreshData(true);
-    
+
     // 1. Listen for local catalog mutation events from Add/Edit/Delete modals
     const handleLocalUpdate = () => loadData(true);
     window.addEventListener('product_catalog_updated', handleLocalUpdate);
@@ -269,6 +276,14 @@ export function ProductCatalogClient() {
           fetchFreshData(true);
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'product_media' },
+        () => {
+          invalidateLibraryCache();
+          fetchFreshData(true);
+        }
+      )
       .subscribe();
 
     return () => {
@@ -286,10 +301,14 @@ export function ProductCatalogClient() {
     };
   }, [loadData, fetchFreshData]);
 
-  const handleDeleteProduct = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete "${name}" from the hardware catalog?`)) {
-      return;
-    }
+  const handleDeleteProduct = (id: string, name: string) => {
+    setDeleteTarget({ id, name });
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget) return;
+    const { id, name } = deleteTarget;
+    setDeleteTarget(null);
 
     try {
       const supabase = createClient();
@@ -331,7 +350,7 @@ export function ProductCatalogClient() {
       loadData(true);
     } catch (err: any) {
       console.error('Delete error:', err);
-      alert('Failed to delete product: ' + err.message);
+      showToast('Failed to delete product: ' + err.message);
     }
   };
 
@@ -413,168 +432,154 @@ export function ProductCatalogClient() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f7f9fc]">
-      <TopHeader onSearch={setSearchQuery} />
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f3f2ee]">
+      <TopHeader
+        breadcrumb={{ category: 'Workspace', categoryHref: '/', title: 'Engineering Library' }}
+        onSearch={setSearchQuery}
+      />
 
-      <main className="flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto select-none">
-        
-        {/* Top Title & Action Bar */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-[#c5c6ce] pb-4 gap-4">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-[#005FB7] uppercase tracking-wider bg-[#d6e3ff] px-2 py-0.5 rounded">
-                Hardware PIM & Spec Repository
-              </span>
-              <span className="text-xs font-mono text-[#75777e]">
-                {products.length} Models Indexed • {brands.length} Certified Brands
-              </span>
-              <span
-                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded shrink-0 flex items-center gap-1 border shadow-2xs transition-colors ${
-                  isCachedLoad
-                    ? 'bg-[#e2f0d9] text-[#1e4620] border-[#b5d5a7]'
-                    : isRevalidating
-                    ? 'bg-[#fff0c2] text-[#593d00] border-[#ffe082]'
-                    : 'bg-[#d6e3ff] text-[#001b3c] border-[#9ec2ff]'
-                }`}
-                title={
-                  isCachedLoad
-                    ? `Loaded instantly from Local Client Cache (0 DB Calls).\nLast synced: ${lastSyncTime || 'Recently'}`
-                    : 'Synced live with Supabase PostgreSQL.'
-                }
-              >
-                <span className={`material-symbols-outlined text-[13px] ${isRevalidating ? 'animate-spin' : ''}`}>
-                  {isCachedLoad ? 'bolt' : isRevalidating ? 'sync' : 'database'}
-                </span>
-                <span>
-                  {isCachedLoad ? 'Instant Cache (0 DB Calls)' : isRevalidating ? 'Background Syncing...' : 'Live DB Synced'}
-                </span>
-                {lastSyncTime && <span className="opacity-75">• {lastSyncTime}</span>}
-              </span>
-            </div>
-            <h1 className="text-2xl font-extrabold text-[#05162e] mt-1">
-              Engineering Hardware Library & Multi-Brand Catalog
-            </h1>
-            <p className="text-xs text-[#44474d] mt-1">
-              Standardized video conferencing systems, PTZ cameras, beamforming microphones, touch consoles, and wiring topologies.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            {/* View Mode Toggle */}
-            <div className="bg-[#e6e8eb] p-0.5 rounded flex items-center border border-[#c5c6ce]">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#05162e] shadow-xs'
-                    : 'text-[#44474d] hover:text-[#05162e]'
-                }`}
-                title="Grid Cards View"
-              >
-                <span className="material-symbols-outlined text-[16px]">grid_view</span>
-                Cards
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                className={`px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  viewMode === 'table'
-                    ? 'bg-white text-[#05162e] shadow-xs'
-                    : 'text-[#44474d] hover:text-[#05162e]'
-                }`}
-                title="High-Density Specs Table"
-              >
-                <span className="material-symbols-outlined text-[16px]">table_rows</span>
-                Specs Table
-              </button>
-              <button
-                onClick={() => setViewMode('brands')}
-                className={`px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  viewMode === 'brands'
-                    ? 'bg-white text-[#05162e] shadow-xs'
-                    : 'text-[#44474d] hover:text-[#05162e]'
-                }`}
-                title="Brand Portfolios"
-              >
-                <span className="material-symbols-outlined text-[16px]">domain</span>
-                Brands ({brands.length})
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => loadData(true)}
-                disabled={loading || isRevalidating}
-                className="p-2 bg-white border border-[#c5c6ce] hover:border-[#005FB7] hover:bg-[#f7f9fc] text-[#44474d] hover:text-[#005FB7] rounded text-xs font-bold transition-all shadow-2xs disabled:opacity-50"
-                title="Force refresh hardware catalog from Supabase Database"
-              >
-                <span className={`material-symbols-outlined text-[18px] ${loading || isRevalidating ? 'animate-spin' : ''}`}>
-                  refresh
-                </span>
-              </button>
-
-              <button
-                onClick={() => setIsManageTaxonomyOpen(true)}
-                className="px-3.5 py-2 bg-white border border-[#c5c6ce] hover:border-[#005FB7] text-[#05162e] rounded text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs"
-                title="Edit or delete brands, categories, families, and sizing parameters"
-              >
-                <span className="material-symbols-outlined text-[18px] text-[#005FB7]">tune</span>
-                <span>Manage Taxonomy</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setEditingProduct(null);
-                  setIsAddModalOpen(true);
-                }}
-                className="px-4 py-2 bg-[#005FB7] hover:bg-[#05162e] text-white rounded text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
-              >
-                <span className="material-symbols-outlined text-[18px]">add</span>
-                <span>Add Product</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Toast Banner */}
-        {toastMessage && (
-          <div className="bg-[#e2f0d9] border border-[#b5d5a7] text-[#1e4620] px-4 py-2 rounded text-xs font-medium flex items-center justify-between shadow-xs animate-in fade-in">
-            <span className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">check_circle</span>
-              {toastMessage}
+      <PageHeader
+        eyebrow="Hardware PIM & Spec Repository"
+        title="Engineering Hardware Library & Multi-Brand Catalog"
+        description="Standardized video conferencing systems, PTZ cameras, beamforming microphones, touch consoles, and wiring topologies."
+        breadcrumbs={[{ label: 'Dashboard', href: '/' }, { label: 'Engineering Library' }]}
+        meta={
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-mono text-stone-500">
+              {products.length} Models • {brands.length} Brands
             </span>
-            <button onClick={() => setToastMessage(null)} className="text-[#1e4620] hover:underline">
-              Dismiss
-            </button>
+            <Badge
+              variant={isCachedLoad ? 'success' : isRevalidating ? 'warning' : 'brand'}
+              dot
+              mono
+            >
+              {isCachedLoad
+                ? 'Instant Cache (0 DB Calls)'
+                : isRevalidating
+                  ? 'Background Syncing...'
+                  : 'Live DB Synced'}
+              {lastSyncTime ? ` • ${lastSyncTime}` : ''}
+            </Badge>
           </div>
+        }
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="bg-stone-100 p-0.5 rounded-md flex items-center border border-stone-200">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === 'grid'
+                  ? 'bg-white text-stone-900 shadow-2xs'
+                  : 'text-stone-600 hover:text-stone-900'
+                  }`}
+              >
+                <span className="material-symbols-outlined text-[15px]">grid_view</span>
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === 'table'
+                  ? 'bg-white text-stone-900 shadow-2xs'
+                  : 'text-stone-600 hover:text-stone-900'
+                  }`}
+              >
+                <span className="material-symbols-outlined text-[15px]">table_rows</span>
+                <span>Specs Table</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('brands')}
+                className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === 'brands'
+                  ? 'bg-white text-stone-900 shadow-2xs'
+                  : 'text-stone-600 hover:text-stone-900'
+                  }`}
+              >
+                <span className="material-symbols-outlined text-[15px]">domain</span>
+                <span>Brands ({brands.length})</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadData(true)}
+              disabled={loading || isRevalidating}
+              title="Refresh hardware catalog"
+              aria-label="Refresh hardware catalog"
+              className="p-1.5 rounded-md bg-white border border-stone-300 text-stone-600 hover:text-stone-900 hover:bg-stone-50 hover:border-stone-400 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <span
+                className={`material-symbols-outlined text-[17px] block ${isRevalidating ? 'animate-spin text-[#8c3f23]' : ''
+                  }`}
+              >
+                refresh
+              </span>
+            </button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              icon="tune"
+              onClick={() => setIsManageTaxonomyOpen(true)}
+            >
+              Manage Taxonomy
+            </Button>
+
+            <Button
+              variant="primary"
+              size="sm"
+              icon="add"
+              onClick={() => {
+                setEditingProduct(null);
+                setIsAddModalOpen(true);
+              }}
+            >
+              Add Product
+            </Button>
+          </div>
+        }
+      />
+
+      <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto select-none">
+        {toastMessage && (
+          <AlertBanner
+            variant="success"
+            message={toastMessage}
+            onDismiss={() => setToastMessage(null)}
+          />
         )}
 
-        {/* Brand Selector Bar (Pill Tabs with Logos) */}
-        <div className="bg-white border border-[#c5c6ce] rounded-lg p-3 shadow-2xs flex flex-col gap-3">
-          <div className="flex items-center justify-between border-b border-[#e6e8eb] pb-2">
-            <span className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-[#005FB7]">branding_watermark</span>
-              Select Hardware Brand
+        {/* Brand Selector Bar */}
+        <div className="bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs flex flex-col gap-3">
+          <div className="flex items-center justify-between border-b border-stone-100 pb-2">
+            <span className="text-xs font-semibold text-stone-700 uppercase tracking-wider">
+              Filter by OEM Brand
             </span>
-            <span className="text-[11px] font-mono text-[#75777e]">
+            <span className="text-xs font-mono text-stone-500 tabular-nums">
               Showing {filteredProducts.length} of {products.length} Products
             </span>
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <button
+              type="button"
               onClick={() => {
                 setSelectedBrandSlug('all');
                 setSelectedFamilySlug('all');
               }}
-              className={`px-3.5 py-1.5 rounded text-xs font-bold transition-all shrink-0 flex items-center gap-2 border ${
-                selectedBrandSlug === 'all'
-                  ? 'bg-[#05162e] text-white border-[#05162e] shadow-2xs'
-                  : 'bg-[#f7f9fc] text-[#44474d] border-[#c5c6ce] hover:bg-[#e6e8eb]'
-              }`}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all shrink-0 flex items-center gap-2 border cursor-pointer ${selectedBrandSlug === 'all'
+                ? 'bg-stone-900 text-white border-stone-900'
+                : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                }`}
             >
-              <span className="material-symbols-outlined text-[16px]">apps</span>
+              <span className="material-symbols-outlined text-[15px]">apps</span>
               <span>All Brands</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedBrandSlug === 'all' ? 'bg-white/20 text-white' : 'bg-[#e6e8eb] text-[#05162e]'}`}>
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums ${selectedBrandSlug === 'all'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-stone-200 text-stone-700'
+                  }`}
+              >
                 {products.length}
               </span>
             </button>
@@ -585,22 +590,28 @@ export function ProductCatalogClient() {
 
               return (
                 <button
+                  type="button"
                   key={b.id}
                   onClick={() => {
                     setSelectedBrandSlug(b.slug);
                     setSelectedFamilySlug('all');
                   }}
-                  className={`px-3.5 py-1.5 rounded text-xs font-bold transition-all shrink-0 flex items-center gap-2 border ${
-                    isSelected
-                      ? 'bg-[#005FB7] text-white border-[#005FB7] shadow-2xs'
-                      : 'bg-[#f7f9fc] text-[#05162e] border-[#c5c6ce] hover:bg-white hover:border-[#005FB7]'
-                  }`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all shrink-0 flex items-center gap-2 border cursor-pointer ${isSelected
+                    ? 'bg-[#c2410c] text-white border-[#c2410c]'
+                    : 'bg-stone-50 text-stone-800 border-stone-200 hover:bg-white hover:border-stone-400'
+                    }`}
                 >
-                  <span className="w-5 h-5 rounded bg-white/20 flex items-center justify-center text-[10px] font-mono font-bold">
+                  <span
+                    className={`w-5 h-5 rounded flex items-center justify-center text-[10px] font-mono font-semibold ${isSelected ? 'bg-white/20 text-white' : 'bg-stone-200/80 text-stone-700'
+                      }`}
+                  >
                     {b.name.slice(0, 2).toUpperCase()}
                   </span>
                   <span>{b.name}</span>
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-[#e6e8eb] text-[#05162e]'}`}>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums ${isSelected ? 'bg-white/20 text-white' : 'bg-stone-200/80 text-stone-700'
+                      }`}
+                  >
                     {count}
                   </span>
                 </button>
@@ -609,78 +620,68 @@ export function ProductCatalogClient() {
           </div>
         </div>
 
-        {/* Secondary Filter Bar: Categories, Seating Capacities & Product Families */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 bg-white border border-[#c5c6ce] rounded-xl p-3.5 shadow-2xs">
-          
-          {/* Discipline Category Filter */}
+        {/* Secondary Filter Bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs">
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-[#005FB7]">category</span>
+            <label className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider">
               Discipline Category
             </label>
             <div className="relative group">
               <select
                 value={selectedCategorySlug}
                 onChange={(e) => setSelectedCategorySlug(e.target.value)}
-                className={`w-full appearance-none rounded-lg pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#005FB7]/20 ${
-                  selectedCategorySlug !== 'all'
-                    ? 'bg-[#eff6ff] text-[#005FB7] border-[#005FB7]'
-                    : 'bg-[#f7f9fc] text-[#05162e] border-[#c5c6ce] hover:border-[#005FB7] hover:bg-white'
-                }`}
+                className={`w-full appearance-none rounded-md pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all focus:outline-none ${selectedCategorySlug !== 'all'
+                  ? 'bg-stone-100 text-[#c2410c] border-[#c2410c]'
+                  : 'bg-stone-50 text-stone-900 border-stone-300 hover:border-stone-400 hover:bg-white'
+                  }`}
               >
                 <option value="all">All Categories ({categories.length})</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.slug}>{c.name}</option>
                 ))}
               </select>
-              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 pointer-events-none">
                 unfold_more
               </span>
             </div>
           </div>
 
-          {/* Product Family Filter */}
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-[#005FB7]">device_hub</span>
+            <label className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider">
               Product Family Series
             </label>
             <div className="relative group">
               <select
                 value={selectedFamilySlug}
                 onChange={(e) => setSelectedFamilySlug(e.target.value)}
-                className={`w-full appearance-none rounded-lg pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#005FB7]/20 ${
-                  selectedFamilySlug !== 'all'
-                    ? 'bg-[#eff6ff] text-[#005FB7] border-[#005FB7]'
-                    : 'bg-[#f7f9fc] text-[#05162e] border-[#c5c6ce] hover:border-[#005FB7] hover:bg-white'
-                }`}
+                className={`w-full appearance-none rounded-md pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all focus:outline-none ${selectedFamilySlug !== 'all'
+                  ? 'bg-stone-100 text-[#c2410c] border-[#c2410c]'
+                  : 'bg-stone-50 text-stone-900 border-stone-300 hover:border-stone-400 hover:bg-white'
+                  }`}
               >
                 <option value="all">All Families ({availableFamilies.length})</option>
                 {availableFamilies.map((f) => (
                   <option key={f.id} value={f.slug}>{f.name}</option>
                 ))}
               </select>
-              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 pointer-events-none">
                 unfold_more
               </span>
             </div>
           </div>
 
-          {/* Seating Capacity / Room Size Filter */}
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] font-bold text-[#45474c] uppercase tracking-wider flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-[#005FB7]">groups</span>
+            <label className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider">
               Seating Capacity / Space
             </label>
             <div className="relative group">
               <select
                 value={selectedCapacity}
                 onChange={(e) => setSelectedCapacity(e.target.value)}
-                className={`w-full appearance-none rounded-lg pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#005FB7]/20 ${
-                  selectedCapacity !== 'all'
-                    ? 'bg-[#eff6ff] text-[#005FB7] border-[#005FB7]'
-                    : 'bg-[#f7f9fc] text-[#05162e] border-[#c5c6ce] hover:border-[#005FB7] hover:bg-white'
-                }`}
+                className={`w-full appearance-none rounded-md pl-3 pr-8 py-2 text-xs font-semibold cursor-pointer border transition-all focus:outline-none ${selectedCapacity !== 'all'
+                  ? 'bg-stone-100 text-[#c2410c] border-[#c2410c]'
+                  : 'bg-stone-50 text-stone-900 border-stone-300 hover:border-stone-400 hover:bg-white'
+                  }`}
               >
                 <option value="all">All Room Sizes & Capacities ({allCapacityAndRoomSizeOptions.length})</option>
                 {allCapacityAndRoomSizeOptions.map((cap) => (
@@ -689,15 +690,15 @@ export function ProductCatalogClient() {
                   </option>
                 ))}
               </select>
-              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 pointer-events-none">
                 unfold_more
               </span>
             </div>
           </div>
 
-          {/* Search text indicator & quick reset */}
           <div className="flex flex-col justify-end">
             <button
+              type="button"
               onClick={() => {
                 setSelectedBrandSlug('all');
                 setSelectedCategorySlug('all');
@@ -705,10 +706,10 @@ export function ProductCatalogClient() {
                 setSelectedCapacity('all');
                 setSearchQuery('');
               }}
-              className="w-full py-2 px-3 bg-[#f7f9fc] border border-[#c5c6ce] hover:border-[#ba1a1a] hover:bg-[#fff5f5] hover:text-[#ba1a1a] text-[#45474c] rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+              className="w-full py-2 px-3 bg-stone-50 border border-stone-300 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 text-stone-700 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
-              Reset All Filters
+              <span>Reset Filters</span>
             </button>
           </div>
         </div>
@@ -721,30 +722,30 @@ export function ProductCatalogClient() {
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="bg-white border border-[#c5c6ce] rounded-lg overflow-hidden shadow-2xs animate-pulse flex flex-col justify-between h-[420px]"
+                    className="bg-white border border-[#d6d3d1] rounded-lg overflow-hidden shadow-2xs animate-pulse flex flex-col justify-between h-[420px]"
                   >
-                    <div className="p-4 bg-[#f2f4f7] h-11 border-b border-[#e6e8eb] flex items-center justify-between">
-                      <div className="h-3 bg-[#c5c6ce] rounded w-24" />
+                    <div className="p-4 bg-[#f5f5f4] h-11 border-b border-[#e7e5e4] flex items-center justify-between">
+                      <div className="h-3 bg-[#d6d3d1] rounded w-24" />
                       <div className="h-4 bg-[#e2e2e6] rounded w-14" />
                     </div>
-                    <div className="aspect-16/9 bg-[#f7f9fc] flex items-center justify-center border-b border-[#e6e8eb]">
-                      <span className="material-symbols-outlined text-[32px] text-[#75777e]/40">photo_library</span>
+                    <div className="aspect-16/9 bg-[#fafaf9] flex items-center justify-center border-b border-[#e7e5e4]">
+                      <span className="material-symbols-outlined text-[32px] text-[#78716c]/40">photo_library</span>
                     </div>
                     <div className="p-4 flex flex-col gap-3 flex-1">
                       <div className="h-5 bg-[#e2e2e6] rounded w-3/4" />
-                      <div className="h-3 bg-[#eceef1] rounded w-1/2" />
-                      <div className="h-12 bg-[#f7f9fc] border border-[#e6e8eb] rounded mt-auto" />
+                      <div className="h-3 bg-[#f5f5f4] rounded w-1/2" />
+                      <div className="h-12 bg-[#fafaf9] border border-[#e7e5e4] rounded mt-auto" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-white border border-dashed border-[#c5c6ce] rounded-lg p-12 text-center flex flex-col items-center justify-center gap-3">
-                <span className="material-symbols-outlined text-[48px] text-[#75777e]">
+              <div className="bg-white border border-dashed border-[#d6d3d1] rounded-lg p-12 text-center flex flex-col items-center justify-center gap-3">
+                <span className="material-symbols-outlined text-[48px] text-[#78716c]">
                   devices_off
                 </span>
-                <h3 className="text-sm font-bold text-[#05162e]">No hardware models found matching filters</h3>
-                <p className="text-xs text-[#44474d]">
+                <h3 className="text-sm font-bold text-[#1c1917]">No hardware models found matching filters</h3>
+                <p className="text-xs text-[#57534e]">
                   Try clearing your brand, room size, or search query filters above.
                 </p>
                 <button
@@ -754,7 +755,7 @@ export function ProductCatalogClient() {
                     setSelectedCapacity('all');
                     setSearchQuery('');
                   }}
-                  className="mt-2 px-4 py-1.5 bg-[#005FB7] text-white rounded text-xs font-bold"
+                  className="mt-2 px-4 py-1.5 bg-[#c2410c] text-white rounded text-xs font-bold"
                 >
                   Clear Filters
                 </button>
@@ -769,19 +770,19 @@ export function ProductCatalogClient() {
                   return (
                     <div
                       key={p.id}
-                      className="bg-white border border-[#c5c6ce] hover:border-[#005FB7] rounded-lg overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                      className="bg-white border border-stone-200 hover:border-stone-400 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                     >
                       <div>
                         {/* Card Header Bar */}
-                        <div className="px-4 py-3 bg-[#f2f4f7] border-b border-[#e6e8eb] flex items-center justify-between">
+                        <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-[#005FB7] uppercase tracking-wider font-mono">
+                            <span className="text-xs font-semibold text-[#c2410c] uppercase tracking-wider font-mono">
                               {p.brand?.name || 'Brand'}
                             </span>
                             {p.family?.name && (
                               <>
-                                <span className="text-[#c5c6ce]">•</span>
-                                <span className="text-xs font-semibold text-[#44474d]">
+                                <span className="text-stone-300">•</span>
+                                <span className="text-xs font-medium text-stone-600">
                                   {p.family.name} Series
                                 </span>
                               </>
@@ -789,11 +790,10 @@ export function ProductCatalogClient() {
                           </div>
 
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
-                              p.status === 'Active'
-                                ? 'bg-[#e2f0d9] text-[#1e4620] border border-[#b5d5a7]'
-                                : 'bg-[#e6e8eb] text-[#44474d]'
-                            }`}
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider border ${p.status === 'Active'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-stone-100 text-stone-600 border-stone-200'
+                              }`}
                           >
                             {p.status}
                           </span>
@@ -804,33 +804,40 @@ export function ProductCatalogClient() {
                           onClick={() => setSelectedProductForModal(p)}
                           className="relative aspect-16/9 w-full bg-white border-b border-[#e2e8f0] overflow-hidden cursor-pointer flex items-center justify-center group-hover:opacity-95 transition-opacity p-3"
                         >
-                          <img
-                            src={p.hero_image_url || '/products/logitech-rally-bar.svg'}
-                            alt={p.model_name}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-contain group-hover:scale-102 transition-transform duration-300"
-                          />
+                          {p.hero_image_url ? (
+                            <img
+                              src={p.hero_image_url}
+                              alt={p.model_name}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-contain group-hover:scale-102 transition-transform duration-300"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-1 text-stone-400">
+                              <span className="material-symbols-outlined text-[36px]">devices</span>
+                              <span className="text-[11px] font-mono text-stone-500">No Image</span>
+                            </div>
+                          )}
 
                           {/* Seating Capacity Badge Overlay */}
-                          <div className="absolute bottom-2.5 left-2.5 bg-[#05162e]/90 backdrop-blur-xs text-white px-2.5 py-1 rounded text-xs font-mono font-bold flex items-center gap-1.5 shadow-sm border border-white/20">
-                            <span className="material-symbols-outlined text-[15px] text-[#9ec2ff]">groups</span>
+                          <div className="absolute bottom-2.5 left-2.5 bg-stone-900/95 text-white px-2.5 py-1 rounded text-[11px] font-mono font-semibold flex items-center gap-1.5 shadow-xs border border-stone-700">
+                            <span className="material-symbols-outlined text-[14px] text-stone-400">groups</span>
                             <span>{p.seating_capacity || 'Universal'}</span>
-                            <span className="text-[#9ec2ff]">•</span>
-                            <span className="text-[#e2e2e6]">{p.room_size || 'Room'}</span>
+                            <span className="text-stone-400">•</span>
+                            <span className="text-stone-200">{p.room_size || 'Room'}</span>
                           </div>
 
                           {/* Media Assets Count Badge Overlay */}
                           {p.media && p.media.length > 0 && (
-                            <div className="absolute top-2.5 right-2.5 bg-[#05162e]/90 backdrop-blur-xs text-white px-2 py-0.5 rounded text-[10px] font-mono font-semibold flex items-center gap-1 shadow-sm border border-white/20">
-                              <span className="material-symbols-outlined text-[12px] text-[#9ec2ff]">perm_media</span>
+                            <div className="absolute top-2.5 right-2.5 bg-stone-900/95 text-white px-2 py-0.5 rounded text-[10px] font-mono font-semibold flex items-center gap-1 shadow-xs border border-stone-700">
+                              <span className="material-symbols-outlined text-[12px] text-stone-400">perm_media</span>
                               <span>{p.media.length} {p.media.length === 1 ? 'Asset' : 'Assets'}</span>
                             </div>
                           )}
 
                           {/* Inspect Overlay Trigger */}
-                          <div className="absolute inset-0 bg-[#005FB7]/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="bg-[#05162e]/90 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md">
+                          <div className="absolute inset-0 bg-[#c2410c]/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="bg-[#1c1917]/90 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md">
                               <span className="material-symbols-outlined text-[16px]">visibility</span>
                               Inspect Specs
                             </span>
@@ -842,43 +849,43 @@ export function ProductCatalogClient() {
                           <div>
                             <h3
                               onClick={() => setSelectedProductForModal(p)}
-                              className="text-base font-bold text-[#05162e] hover:text-[#005FB7] cursor-pointer transition-colors"
+                              className="text-base font-bold text-[#1c1917] hover:text-[#c2410c] cursor-pointer transition-colors"
                             >
                               {p.model_name}
                             </h3>
                             {p.sku_part_number && (
-                              <p className="text-[11px] font-mono text-[#75777e] mt-0.5">
+                              <p className="text-[11px] font-mono text-[#78716c] mt-0.5">
                                 SKU: {p.sku_part_number}
                               </p>
                             )}
                           </div>
 
                           {p.tagline && (
-                            <p className="text-xs text-[#44474d] leading-relaxed line-clamp-2">
+                            <p className="text-xs text-[#57534e] leading-relaxed line-clamp-2">
                               {p.tagline}
                             </p>
                           )}
 
                           {/* Technical Highlights Snippets */}
-                          <div className="bg-[#f7f9fc] border border-[#e6e8eb] rounded p-2.5 flex flex-col gap-1.5 text-xs">
+                          <div className="bg-[#fafaf9] border border-stone-200 rounded p-2.5 flex flex-col gap-1.5 text-xs">
                             {videoSpecs?.items?.[0] && (
                               <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-[#75777e] font-semibold flex items-center gap-1">
-                                  <span className="material-symbols-outlined text-[14px] text-[#005FB7]">videocam</span>
+                                <span className="text-stone-600 font-semibold flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[14px] text-stone-500">videocam</span>
                                   Optics / Video:
                                 </span>
-                                <span className="font-mono font-medium text-[#05162e] text-right truncate max-w-[180px]">
+                                <span className="font-mono font-medium text-[#1c1917] text-right truncate max-w-[180px]">
                                   {videoSpecs.items[0].value}
                                 </span>
                               </div>
                             )}
                             {audioSpecs?.items?.[0] && (
                               <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-[#75777e] font-semibold flex items-center gap-1">
-                                  <span className="material-symbols-outlined text-[14px] text-[#005FB7]">mic</span>
+                                <span className="text-stone-600 font-semibold flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[14px] text-stone-500">mic</span>
                                   Acoustics:
                                 </span>
-                                <span className="font-mono font-medium text-[#05162e] text-right truncate max-w-[180px]">
+                                <span className="font-mono font-medium text-[#1c1917] text-right truncate max-w-[180px]">
                                   {audioSpecs.items[0].value}
                                 </span>
                               </div>
@@ -892,9 +899,9 @@ export function ProductCatalogClient() {
                                 key={idx}
                                 className="px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 border shadow-2xs"
                                 style={{
-                                  backgroundColor: cert.badge_color ? `${cert.badge_color}12` : '#f2f4f7',
-                                  borderColor: cert.badge_color || '#c5c6ce',
-                                  color: cert.badge_color || '#05162e',
+                                  backgroundColor: cert.badge_color ? `${cert.badge_color}12` : '#f5f5f4',
+                                  borderColor: cert.badge_color || '#d6d3d1',
+                                  color: cert.badge_color || '#1c1917',
                                 }}
                               >
                                 <span className="material-symbols-outlined text-[12px]">
@@ -904,7 +911,7 @@ export function ProductCatalogClient() {
                               </span>
                             ))}
                             {(p.certifications || []).length > 3 && (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#75777e] bg-[#f2f4f7]">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#78716c] bg-[#f5f5f4]">
                                 +{(p.certifications || []).length - 3} more
                               </span>
                             )}
@@ -913,42 +920,45 @@ export function ProductCatalogClient() {
                       </div>
 
                       {/* Card Bottom Actions */}
-                      <div className="p-3 border-t border-[#e6e8eb] bg-[#f7f9fc] flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => handleCopyQuickSpecs(p)}
-                          className="px-2.5 py-1 text-xs font-semibold text-[#44474d] hover:text-[#005FB7] hover:bg-white rounded transition-colors flex items-center gap-1"
-                          title="Copy Markdown specs for BOQ"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">content_copy</span>
-                          Copy
-                        </button>
-
-                        <div className="flex items-center gap-1.5">
+                      <div className="p-3 border-t border-stone-200 bg-[#fafaf9] flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
                           <button
+                            type="button"
+                            onClick={() => handleCopyQuickSpecs(p)}
+                            className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-white rounded transition-colors cursor-pointer"
+                            title="Copy Markdown specs for BOQ"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">content_copy</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => {
                               setEditingProduct(p);
                               setIsAddModalOpen(true);
                             }}
-                            className="p-1 text-[#75777e] hover:text-[#05162e] hover:bg-white rounded transition-colors"
+                            className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-white rounded transition-colors cursor-pointer"
                             title="Edit Product"
                           >
                             <span className="material-symbols-outlined text-[16px]">edit</span>
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteProduct(p.id, p.model_name)}
-                            className="p-1 text-[#ba1a1a] hover:bg-[#ffdad6] rounded transition-colors"
+                            className="p-1.5 text-stone-500 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
                             title="Delete Product"
                           >
                             <span className="material-symbols-outlined text-[16px]">delete</span>
                           </button>
-                          <button
-                            onClick={() => setSelectedProductForModal(p)}
-                            className="px-3 py-1 bg-[#005FB7] hover:bg-[#05162e] text-white rounded text-xs font-bold transition-colors flex items-center gap-1 shadow-2xs"
-                          >
-                            <span>Specs & Media</span>
-                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                          </button>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProductForModal(p)}
+                          className="px-3 py-1 bg-white border border-stone-300 text-stone-800 hover:border-stone-400 hover:bg-stone-50 rounded text-xs font-semibold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                        >
+                          <span>Inspect Specs</span>
+                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        </button>
                       </div>
                     </div>
                   );
@@ -960,17 +970,17 @@ export function ProductCatalogClient() {
 
         {/* MAIN VIEW: 2. HIGH-DENSITY SPECS TABLE */}
         {viewMode === 'table' && (
-          <div className="bg-white border border-[#c5c6ce] rounded-lg overflow-hidden shadow-sm">
-            <div className="p-3 bg-[#f2f4f7] border-b border-[#c5c6ce] flex justify-between items-center">
-              <span className="text-xs font-bold text-[#05162e] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#005FB7]">table_chart</span>
+          <div className="bg-white border border-stone-200 rounded-lg overflow-hidden shadow-xs">
+            <div className="px-4 py-3 bg-stone-50 border-b border-stone-200 flex justify-between items-center">
+              <span className="text-xs font-semibold text-stone-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px] text-stone-500">table_chart</span>
                 Hardware Specifications Matrix ({filteredProducts.length} Items)
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#e6e8eb] text-[#191c1e] font-semibold border-b border-[#c5c6ce]">
+                <thead className="bg-stone-50 text-stone-600 text-[11px] uppercase tracking-wider font-semibold border-b border-stone-200">
                   <tr>
                     <th className="py-2.5 px-3">Brand</th>
                     <th className="py-2.5 px-3">Model & SKU</th>
@@ -982,40 +992,40 @@ export function ProductCatalogClient() {
                     <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e6e8eb]">
+                <tbody className="divide-y divide-[#e7e5e4]">
                   {filteredProducts.map((p) => {
                     const videoSpecs = p.specifications?.find((s) => s.group.toLowerCase().includes('video') || s.group.toLowerCase().includes('camera'));
                     const resItem = videoSpecs?.items?.find((i) => i.label.toLowerCase().includes('res') || i.label.toLowerCase().includes('zoom'));
 
                     return (
-                      <tr key={p.id} className="hover:bg-[#f2f4f7] transition-colors">
-                        <td className="py-3 px-3 font-bold text-[#005FB7]">
+                      <tr key={p.id} className="hover:bg-[#f5f5f4] transition-colors">
+                        <td className="py-3 px-3 font-bold text-[#c2410c]">
                           {p.brand?.name || 'Brand'}
                         </td>
                         <td className="py-3 px-3">
                           <span
                             onClick={() => setSelectedProductForModal(p)}
-                            className="font-bold text-[#05162e] hover:text-[#005FB7] cursor-pointer block"
+                            className="font-bold text-[#1c1917] hover:text-[#c2410c] cursor-pointer block"
                           >
                             {p.model_name}
                           </span>
-                          <span className="text-[10px] font-mono text-[#75777e]">
+                          <span className="text-[10px] font-mono text-[#78716c]">
                             {p.sku_part_number || 'N/A'}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-[#44474d]">
+                        <td className="py-3 px-3 text-[#57534e]">
                           <div>{p.category?.name || 'General'}</div>
                           {p.family?.name && (
-                            <div className="text-[10px] text-[#75777e]">{p.family.name} Series</div>
+                            <div className="text-[10px] text-[#78716c]">{p.family.name} Series</div>
                           )}
                         </td>
                         <td className="py-3 px-3">
-                          <span className="font-mono font-bold text-[#05162e] bg-[#e6e8eb] px-2 py-0.5 rounded text-[11px]">
+                          <span className="font-mono font-bold text-[#1c1917] bg-[#e7e5e4] px-2 py-0.5 rounded text-[11px]">
                             {p.seating_capacity || 'Universal'}
                           </span>
-                          <div className="text-[10px] text-[#75777e] mt-0.5">{p.room_size}</div>
+                          <div className="text-[10px] text-[#78716c] mt-0.5">{p.room_size}</div>
                         </td>
-                        <td className="py-3 px-3 font-mono text-[11px] text-[#191c1e]">
+                        <td className="py-3 px-3 font-mono text-[11px] text-[#1c1917]">
                           {resItem?.value || '4K Ultra HD'}
                         </td>
                         <td className="py-3 px-3">
@@ -1025,9 +1035,9 @@ export function ProductCatalogClient() {
                                 key={i}
                                 className="px-1.5 py-0.2 rounded text-[9px] font-bold border"
                                 style={{
-                                  backgroundColor: c.badge_color ? `${c.badge_color}10` : '#f2f4f7',
-                                  borderColor: c.badge_color || '#c5c6ce',
-                                  color: c.badge_color || '#05162e',
+                                  backgroundColor: c.badge_color ? `${c.badge_color}10` : '#f5f5f4',
+                                  borderColor: c.badge_color || '#d6d3d1',
+                                  color: c.badge_color || '#1c1917',
                                 }}
                               >
                                 {c.name.replace('Microsoft ', '').replace('Rooms', '')}
@@ -1037,11 +1047,10 @@ export function ProductCatalogClient() {
                         </td>
                         <td className="py-3 px-3">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                              p.status === 'Active'
-                                ? 'bg-[#e2f0d9] text-[#1e4620]'
-                                : 'bg-[#e6e8eb] text-[#44474d]'
-                            }`}
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${p.status === 'Active'
+                              ? 'bg-[#e2f0d9] text-[#1e4620]'
+                              : 'bg-[#e7e5e4] text-[#57534e]'
+                              }`}
                           >
                             {p.status}
                           </span>
@@ -1050,7 +1059,7 @@ export function ProductCatalogClient() {
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => setSelectedProductForModal(p)}
-                              className="px-2.5 py-1 bg-[#005FB7] text-white rounded text-xs font-semibold hover:bg-[#05162e] transition-colors"
+                              className="px-2.5 py-1 bg-white border border-stone-300 text-stone-800 rounded text-xs font-semibold hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors"
                             >
                               Inspect
                             </button>
@@ -1059,7 +1068,7 @@ export function ProductCatalogClient() {
                                 setEditingProduct(p);
                                 setIsAddModalOpen(true);
                               }}
-                              className="p-1 text-[#75777e] hover:text-[#05162e] rounded"
+                              className="p-1 text-[#78716c] hover:text-[#1c1917] rounded"
                             >
                               <span className="material-symbols-outlined text-[16px]">edit</span>
                             </button>
@@ -1083,39 +1092,39 @@ export function ProductCatalogClient() {
               return (
                 <div
                   key={b.id}
-                  className="bg-white border border-[#c5c6ce] rounded-lg p-5 shadow-2xs flex flex-col justify-between hover:border-[#005FB7] transition-all"
+                  className="bg-white border border-[#d6d3d1] rounded-lg p-5 shadow-2xs flex flex-col justify-between hover:border-stone-400 transition-all"
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded bg-[#05162e] text-white font-bold flex items-center justify-center text-sm">
+                      <div className="w-10 h-10 rounded bg-[#1c1917] text-white font-bold flex items-center justify-center text-sm">
                         {b.name.slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="text-xs font-mono font-bold text-[#005FB7] bg-[#d6e3ff] px-2 py-0.5 rounded">
+                      <span className="text-xs font-mono font-bold text-[#c2410c] bg-[#f5f5f4] px-2 py-0.5 rounded">
                         {b.country || 'Global'}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-[#05162e]">{b.name}</h3>
-                      <p className="text-xs text-[#44474d] mt-1 leading-relaxed">
+                      <h3 className="text-base font-bold text-[#1c1917]">{b.name}</h3>
+                      <p className="text-xs text-[#57534e] mt-1 leading-relaxed">
                         {b.description}
                       </p>
                     </div>
 
                     {/* Associated Models Count */}
-                    <div className="mt-2 bg-[#f7f9fc] border border-[#e6e8eb] rounded p-2.5 flex items-center justify-between text-xs">
-                      <span className="text-[#44474d] font-semibold">Active Hardware Models:</span>
-                      <span className="font-mono font-bold text-[#05162e]">{brandProducts.length} Models</span>
+                    <div className="mt-2 bg-[#fafaf9] border border-[#e7e5e4] rounded p-2.5 flex items-center justify-between text-xs">
+                      <span className="text-[#57534e] font-semibold">Active Hardware Models:</span>
+                      <span className="font-mono font-bold text-[#1c1917]">{brandProducts.length} Models</span>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#e6e8eb] flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-[#e7e5e4] flex items-center justify-between">
                     {b.website_url && (
                       <a
                         href={b.website_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs text-[#005FB7] hover:underline font-semibold flex items-center gap-1"
+                        className="text-xs text-[#c2410c] hover:underline font-semibold flex items-center gap-1"
                       >
                         <span className="material-symbols-outlined text-[14px]">open_in_new</span>
                         Official Portal
@@ -1126,7 +1135,7 @@ export function ProductCatalogClient() {
                         setSelectedBrandSlug(b.slug);
                         setViewMode('grid');
                       }}
-                      className="px-3 py-1 bg-[#05162e] hover:bg-[#005FB7] text-white rounded text-xs font-semibold transition-colors"
+                      className="px-3 py-1 bg-[#1c1917] hover:bg-[#c2410c] text-white rounded text-xs font-semibold transition-colors"
                     >
                       View Products →
                     </button>
@@ -1188,7 +1197,19 @@ export function ProductCatalogClient() {
           products={products}
           customTaxonomyOptions={customTaxonomyOptions}
         />
+
+        <ConfirmDialog
+          isOpen={!!deleteTarget}
+          title="Delete Hardware Product"
+          message={`Are you sure you want to permanently delete "${deleteTarget?.name || ''}" from the Engineering Library catalog?`}
+          confirmText="Delete Product"
+          isDestructive
+          onConfirm={confirmDeleteProduct}
+          onCancel={() => setDeleteTarget(null)}
+        />
       </main>
+
+      <AppFooter />
     </div>
   );
 }

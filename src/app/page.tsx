@@ -3,6 +3,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { TopHeader } from '@/components/layout/TopHeader';
+import { AppFooter } from '@/components/layout/AppFooter';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import { Badge, getStatusBadgeVariant } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { createClient } from '@/lib/supabase/client';
 
 const CACHE_KEY = 'velocis_dashboard_cache_v2';
@@ -30,7 +35,7 @@ export default function ExecutiveDashboard() {
   const [productMediaCount, setProductMediaCount] = useState<number>(0);
   const [brandCounts, setBrandCounts] = useState<{ name: string; count: number }[]>([]);
   const [statusBreakdown, setStatusBreakdown] = useState<{ [status: string]: number }>({});
-  
+
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdatedTime, setLastUpdatedTime] = useState<string>('');
@@ -57,38 +62,26 @@ export default function ExecutiveDashboard() {
         { data: brandsData },
         { data: productsBrandData },
       ] = await Promise.all([
-        // 1. Projects: Select only required lightweight fields (saves bandwidth & DB memory)
         supabase
           .from('projects')
           .select('id, project_code, name, category, revision, status, high_value, created_at')
           .order('created_at', { ascending: false }),
 
-        // 2. Categories
         supabase
           .from('categories')
           .select('id, code, name, icon, description, project_count, template_count')
           .order('name', { ascending: true }),
 
-        // 3. Activity Logs: Limit 5 recent audit entries
         supabase
           .from('activity_logs')
           .select('id, user_name, action, details, created_at')
           .order('created_at', { ascending: false })
           .limit(5),
 
-        // 4. Asset Count: Exact head query (0 data payload transferred)
         supabase.from('assets').select('*', { count: 'exact', head: true }),
-
-        // 5. Hardware Products Count (/library PIM)
         supabase.from('products').select('*', { count: 'exact', head: true }),
-
-        // 6. Hardware Media Attachments Count (/library PIM)
         supabase.from('product_media').select('*', { count: 'exact', head: true }),
-
-        // 7. Brands list
         supabase.from('brands').select('id, name'),
-
-        // 8. Products brand association for dynamic brand aggregation
         supabase.from('products').select('brand_id'),
       ]);
 
@@ -106,14 +99,12 @@ export default function ExecutiveDashboard() {
       const loadedProductsCount = pCount || 0;
       const loadedPmCount = pmCount || 0;
 
-      // Dynamic Status Breakdown Aggregation
       const sMap: { [status: string]: number } = {};
       loadedProjects.forEach((p: any) => {
         const s = p.status || 'Active';
         sMap[s] = (sMap[s] || 0) + 1;
       });
 
-      // Dynamic Brand Count Aggregation for /library Widget
       const bCountMap: { [brandId: string]: number } = {};
       (productsBrandData || []).forEach((p: any) => {
         if (p.brand_id) {
@@ -128,7 +119,6 @@ export default function ExecutiveDashboard() {
         }))
         .sort((a: any, b: any) => b.count - a.count);
 
-      // Update React State
       setProjects(loadedProjects);
       setCategories(loadedCategories);
       setActivityLogs(loadedLogs);
@@ -143,7 +133,6 @@ export default function ExecutiveDashboard() {
       setLastUpdatedTime(timeStr);
       setIsCachedLoad(false);
 
-      // Persist to Client Session Cache (TTL 5 mins)
       const cachePayload: DashboardCache = {
         timestamp: now,
         projects: loadedProjects,
@@ -167,7 +156,6 @@ export default function ExecutiveDashboard() {
     }
   }, []);
 
-  // Initial Load: Check Smart Session Cache before making DB network calls
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -177,7 +165,6 @@ export default function ExecutiveDashboard() {
           const age = Date.now() - cached.timestamp;
 
           if (age < CACHE_TTL_MS && cached.projects && cached.projects.length >= 0) {
-            // Serve instantly from local cache without sending DB queries
             setProjects(cached.projects);
             setCategories(cached.categories || []);
             setActivityLogs(cached.activityLogs || []);
@@ -186,7 +173,12 @@ export default function ExecutiveDashboard() {
             setProductMediaCount(cached.productMediaCount || 0);
             setBrandCounts(cached.brandCounts || []);
             setStatusBreakdown(cached.statusBreakdown || {});
-            setLastUpdatedTime(new Date(cached.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            setLastUpdatedTime(
+              new Date(cached.timestamp).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            );
             setIsCachedLoad(true);
             setIsLoading(false);
             return;
@@ -197,11 +189,9 @@ export default function ExecutiveDashboard() {
       }
     }
 
-    // Cache missing or expired: Fetch fresh data
     fetchFreshDashboardData(false);
   }, [fetchFreshDashboardData]);
 
-  // Event-Driven Incremental Cache Invalidation
   useEffect(() => {
     const handleMutationEvent = () => {
       if (typeof window !== 'undefined') {
@@ -243,256 +233,233 @@ export default function ExecutiveDashboard() {
   const totalHighValueProjects = projects.filter((p: any) => p.high_value).length;
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f7f9fc]">
-      <TopHeader onSearch={setSearchFilter} />
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f3f2ee]">
+      <TopHeader
+        breadcrumb={{ title: 'Executive Overview' }}
+        onSearch={setSearchFilter}
+      />
 
-      <main className="flex-1 p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto select-none">
-        {/* Executive Banner & Command Controls */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-[#c5c6ce] pb-4 gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#005FB7] uppercase tracking-wider font-mono">
-                Executive Command Center
-              </span>
-              <span className="text-[#c5c6ce]">•</span>
-              <span className="text-[11px] text-[#75777e] font-mono flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full ${isCachedLoad ? 'bg-[#2e7d32]' : 'bg-[#005FB7] animate-pulse'}`}></span>
-                {isCachedLoad ? 'Cached (0 DB Calls)' : 'Live DB Sync'}
-                {lastUpdatedTime && ` • Synced at ${lastUpdatedTime}`}
-              </span>
-            </div>
-            <h1 className="text-2xl font-bold text-[#05162e] mt-0.5">
-              Velocis Engineering Repository Analytics
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
+      <PageHeader
+        eyebrow="Executive Command Center"
+        title="Engineering Repository & Operations"
+        description="Real-time overview of enterprise project documentation, indexed CAD/BIM deliverables, hardware catalog inventory, and audit telemetry."
+        meta={
+          <Badge variant={isCachedLoad ? 'success' : 'brand'} dot mono>
+            {isCachedLoad ? 'Session Cache (0 DB Calls)' : 'Live DB Sync'}
+            {lastUpdatedTime ? ` • ${lastUpdatedTime}` : ''}
+          </Badge>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              icon="refresh"
               onClick={handleManualRefresh}
-              disabled={isRefreshing || isLoading}
-              className="p-1.5 rounded bg-white border border-[#c5c6ce] text-[#05162e] hover:bg-[#eceef1] transition-colors shadow-xs flex items-center gap-1 text-xs font-semibold disabled:opacity-50"
-              title="Force refresh live database stats"
+              loading={isRefreshing}
+              disabled={isLoading}
             >
-              <span className={`material-symbols-outlined text-[16px] text-[#005FB7] ${isRefreshing ? 'animate-spin' : ''}`}>
-                refresh
-              </span>
-              <span>{isRefreshing ? 'Syncing...' : 'Refresh Data'}</span>
-            </button>
-
-            <Link
-              href="/library"
-              className="px-3 py-1.5 rounded bg-white border border-[#005FB7] text-xs font-bold text-[#005FB7] hover:bg-[#d6e3ff] transition-colors flex items-center gap-1.5 shadow-xs"
-            >
-              <span className="material-symbols-outlined text-[16px]">menu_book</span>
-              <span>Hardware PIM (/library)</span>
-            </Link>
-
+              {isRefreshing ? 'Syncing...' : 'Refresh Data'}
+            </Button>
             <Link
               href="/projects?new=true"
-              className="px-4 py-1.5 rounded bg-[#005FB7] text-xs font-bold text-white hover:bg-[#05162e] transition-colors shadow-sm flex items-center gap-1.5 border border-[#005FB7]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#8c3f23] text-xs font-semibold text-white hover:bg-[#71311a] transition-colors shadow-2xs"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>
               <span>New Project</span>
             </Link>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* Analyst KPI Summary Cards (5-Column Responsive Grid) */}
+      <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-[1440px] w-full mx-auto">
+        {/* KPI Summary Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {/* Card 1: Active Engineering Projects */}
-          <div className="bg-white border border-[#c5c6ce] rounded p-4 flex flex-col justify-between shadow-xs hover:border-[#005FB7] transition-all">
-            <div className="flex justify-between items-start">
-              <span className="text-xs font-semibold text-[#44474d]">
-                Active Projects
-              </span>
-              <span className="p-1.5 bg-[#d4e3ff] text-[#041c36] rounded">
+          <div className="bg-white border border-stone-200 rounded-lg p-4 shadow-xs hover:border-stone-300 transition-colors flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500">Active Projects</span>
+              <span className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[18px]">folder_open</span>
               </span>
             </div>
             <div className="mt-3">
-              <div className="text-2xl font-bold text-[#05162e]">
-                {isLoading ? '...' : projects.length}
+              <div className="text-2xl font-semibold text-stone-900 tabular-nums tracking-tight">
+                {isLoading ? '—' : projects.length}
               </div>
-              <div className="text-[11px] text-[#00468a] font-mono font-semibold mt-1 flex items-center gap-1">
-                <span>In Repository</span>
-                <span>•</span>
-                <span className="text-[#2e7d32]">{statusBreakdown['In Design'] || 0} Design</span>
+              <div className="text-[11px] text-stone-600 font-medium mt-1 flex items-center gap-1.5 tabular-nums">
+                <span>Repository Total</span>
+                <span className="text-stone-300">•</span>
+                <span className="text-stone-800 font-semibold">
+                  {statusBreakdown['In Design'] || 0} In Design
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Card 2: Indexed Technical Assets */}
-          <div className="bg-white border border-[#c5c6ce] rounded p-4 flex flex-col justify-between shadow-xs hover:border-[#005FB7] transition-all">
-            <div className="flex justify-between items-start">
-              <span className="text-xs font-semibold text-[#44474d]">
-                Indexed Asset Files
-              </span>
-              <span className="p-1.5 bg-[#c6dbfe] text-[#4c607e] rounded">
+          <div className="bg-white border border-stone-200 rounded-lg p-4 shadow-xs hover:border-stone-300 transition-colors flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500">Indexed Asset Files</span>
+              <span className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[18px]">description</span>
               </span>
             </div>
             <div className="mt-3">
-              <div className="text-2xl font-bold text-[#05162e]">
-                {isLoading ? '...' : assetsCount.toLocaleString()}
+              <div className="text-2xl font-semibold text-stone-900 tabular-nums tracking-tight">
+                {isLoading ? '—' : assetsCount.toLocaleString()}
               </div>
-              <div className="text-[11px] text-[#44474d] font-mono mt-1">
+              <div className="text-[11px] text-stone-500 font-mono mt-1">
                 CAD, BIM, XLSX, Draw.io
               </div>
             </div>
           </div>
 
-          {/* Card 3: Certified Hardware PIM (/library) */}
           <Link
             href="/library"
-            className="bg-white border border-[#c5c6ce] rounded p-4 flex flex-col justify-between shadow-xs hover:border-[#005FB7] transition-all group"
+            className="bg-white border border-stone-200 rounded-lg p-4 shadow-xs hover:border-stone-400 transition-all flex flex-col justify-between group"
           >
-            <div className="flex justify-between items-start">
-              <span className="text-xs font-semibold text-[#44474d] group-hover:text-[#005FB7]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500 group-hover:text-[#8c3f23] transition-colors">
                 Hardware PIM Models
               </span>
-              <span className="p-1.5 bg-[#e2f0d9] text-[#1e4620] rounded group-hover:bg-[#005FB7] group-hover:text-white transition-colors">
+              <span className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 group-hover:bg-stone-900 group-hover:text-white group-hover:border-stone-900 transition-colors flex items-center justify-center">
                 <span className="material-symbols-outlined text-[18px]">devices</span>
               </span>
             </div>
             <div className="mt-3">
-              <div className="text-2xl font-bold text-[#05162e] group-hover:text-[#005FB7] transition-colors">
-                {isLoading ? '...' : productsCount}
+              <div className="text-2xl font-semibold text-stone-900 group-hover:text-[#8c3f23] transition-colors tabular-nums tracking-tight">
+                {isLoading ? '—' : productsCount}
               </div>
-              <div className="text-[11px] text-[#1e4620] font-mono font-semibold mt-1 flex items-center justify-between">
-                <span>{brandCounts.length} Brands</span>
-                <span>•</span>
-                <span>{productMediaCount} Media</span>
+              <div className="text-[11px] text-stone-600 font-medium mt-1 flex items-center gap-1.5 tabular-nums">
+                <span>{brandCounts.length} OEM Brands</span>
+                <span className="text-stone-300">•</span>
+                <span>{productMediaCount} Media Assets</span>
               </div>
             </div>
           </Link>
 
-          {/* Card 4: Megaprojects Portfolio */}
-          <div className="bg-white border border-[#c5c6ce] rounded p-4 flex flex-col justify-between shadow-xs hover:border-[#005FB7] transition-all">
-            <div className="flex justify-between items-start">
-              <span className="text-xs font-semibold text-[#44474d]">
-                High-Value Contracts
-              </span>
-              <span className="p-1.5 bg-[#d6e3ff] text-[#001b3c] rounded">
-                <span className="material-symbols-outlined text-[18px]">stars</span>
+          <div className="bg-white border border-stone-200 rounded-lg p-4 shadow-xs hover:border-stone-300 transition-colors flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500">High-Value Contracts</span>
+              <span className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
+                <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
               </span>
             </div>
             <div className="mt-3">
-              <div className="text-2xl font-bold text-[#05162e]">
-                {isLoading ? '...' : totalHighValueProjects}
+              <div className="text-2xl font-semibold text-stone-900 tabular-nums tracking-tight">
+                {isLoading ? '—' : totalHighValueProjects}
               </div>
-              <div className="text-[11px] text-[#44474d] font-mono mt-1">
-                $5M+ threshold
+              <div className="text-[11px] text-stone-500 font-mono mt-1">
+                $5M+ strategic threshold
               </div>
             </div>
           </div>
 
-          {/* Card 5: Query & Cache Performance Indicator */}
-          <div className="bg-[#f2f4f7] border border-[#c5c6ce] rounded p-4 flex flex-col justify-between shadow-xs">
-            <div className="flex justify-between items-start">
-              <span className="text-xs font-semibold text-[#191c1e]">
-                DB Efficiency KPI
-              </span>
-              <span className="p-1.5 bg-[#eceef1] text-[#005FB7] rounded border border-[#c5c6ce]">
+          <div className="bg-white border border-stone-200 rounded-lg p-4 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500">Query Performance</span>
+              <span className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[18px]">bolt</span>
               </span>
             </div>
             <div className="mt-3">
-              <div className="text-sm font-bold text-[#05162e] font-mono">
-                {isCachedLoad ? '0 DB Requests' : 'Incremental Query'}
+              <div className="text-base font-semibold text-stone-900 font-mono">
+                {isCachedLoad ? '0 DB Requests' : 'Live Sync'}
               </div>
-              <div className="text-[11px] text-[#75777e] font-mono mt-1">
-                {isCachedLoad ? 'Instant session cache' : 'Selective field sync'}
+              <div className="text-[11px] text-stone-500 mt-1">
+                {isCachedLoad ? 'Instant session cache hit' : 'Selective projection fetch'}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Hardware Catalog PIM Integration Banner (/library) */}
-        <div className="bg-white border border-[#c5c6ce] rounded p-4 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded bg-[#05162e] text-white flex items-center justify-center font-bold shrink-0">
-              <span className="material-symbols-outlined text-[22px] text-[#9ec2ff]">inventory_2</span>
+        {/* Hardware PIM Brand Distribution Strip */}
+        <Card>
+          <CardHeader
+            icon="inventory_2"
+            title="Hardware PIM & Specification Repository"
+            subtitle="Certified OEM hardware systems, normalized studio imagery, and technical datasheets"
+            actions={
+              <Badge variant="success" dot>
+                Integrated
+              </Badge>
+            }
+          />
+          <CardBody className="py-3.5 px-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              {brandCounts.length > 0 ? (
+                brandCounts.map((b) => (
+                  <Link
+                    key={b.name}
+                    href="/library"
+                    className="px-2.5 py-1 rounded-md bg-stone-50 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 text-xs font-medium text-stone-800 flex items-center gap-2 transition-colors"
+                  >
+                    <span>{b.name}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-stone-200/80 text-stone-800 text-[10px] font-mono font-semibold tabular-nums">
+                      {b.count}
+                    </span>
+                  </Link>
+                ))
+              ) : (
+                <span className="text-xs text-stone-500">Loading brand distribution...</span>
+              )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider font-mono">
-                  Hardware PIM & Specification Repository (/library)
-                </h3>
-                <span className="px-2 py-0.5 bg-[#e2f0d9] text-[#1e4620] text-[10px] font-mono font-bold rounded uppercase">
-                  Fully Integrated
-                </span>
-              </div>
-              <p className="text-xs text-[#44474d] mt-0.5">
-                Standardized enterprise hardware products, 16:9 normalized hero vectors, and spec sheets across lead brands.
-              </p>
-            </div>
-          </div>
+            <Link
+              href="/library"
+              className="text-xs font-semibold text-[#8c3f23] hover:underline flex items-center gap-1 shrink-0"
+            >
+              <span>Browse Full Catalog</span>
+              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </Link>
+          </CardBody>
+        </Card>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            {brandCounts.map((b) => (
-              <Link
-                key={b.name}
-                href="/library"
-                className="px-2.5 py-1 rounded bg-[#f7f9fc] border border-[#c5c6ce] hover:border-[#005FB7] text-xs font-semibold text-[#05162e] flex items-center gap-1.5 hover:bg-[#d6e3ff] transition-colors"
-              >
-                <span>{b.name}</span>
-                <span className="px-1.5 py-0.2 rounded bg-[#005FB7] text-white text-[10px] font-mono font-bold">
-                  {b.count}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Main Section: Left Project Table + Right Activity & Admin Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column: Recent Projects Table & Discipline Breakdown */}
-          <div className="lg:col-span-2 flex flex-col gap-6">
+        {/* Main Section: Left Project Table & Disciplines + Right Audit Stream & Executive Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Left Column (2/3 width) */}
+          <div className="lg:col-span-2 flex flex-col gap-5">
             {/* Projects Table Card */}
-            <div className="bg-white border border-[#c5c6ce] rounded overflow-hidden shadow-xs flex flex-col">
-              <div className="p-4 bg-[#f2f4f7] border-b border-[#c5c6ce] flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[20px] text-[#05162e]">
-                    dataset
-                  </span>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider font-mono">
-                    Recent Project Documentation ({filteredProjects.length})
-                  </h3>
-                </div>
-                <Link
-                  href="/projects"
-                  className="text-xs font-semibold text-[#005FB7] hover:underline flex items-center gap-1"
-                >
-                  <span>View All Projects</span>
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </Link>
-              </div>
-
+            <Card>
+              <CardHeader
+                icon="dataset"
+                title={`Recent Project Documentation (${filteredProjects.length})`}
+                subtitle="Active engineering packages and versioned deliverables"
+                actions={
+                  <Link
+                    href="/projects"
+                    className="text-xs font-semibold text-[#8c3f23] hover:underline flex items-center gap-1"
+                  >
+                    <span>View All</span>
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </Link>
+                }
+              />
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-[#e6e8eb] text-[#191c1e] text-xs font-semibold border-b border-[#c5c6ce]">
+                  <thead className="bg-stone-50 text-stone-600 text-[11px] uppercase tracking-wider font-semibold border-b border-stone-200">
                     <tr>
-                      <th className="py-2.5 px-4">Project ID</th>
+                      <th className="py-2.5 px-4">Code</th>
                       <th className="py-2.5 px-4">Project Title</th>
-                      <th className="py-2.5 px-4">Discipline Category</th>
+                      <th className="py-2.5 px-4">Discipline</th>
                       <th className="py-2.5 px-4">Rev</th>
                       <th className="py-2.5 px-4">Status</th>
                       <th className="py-2.5 px-4 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e6e8eb] text-xs text-[#191c1e]">
+                  <tbody className="divide-y divide-stone-200/80 text-[13px] text-stone-700">
                     {isLoading ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-[#75777e]">
+                        <td colSpan={6} className="py-10 text-center text-stone-500 text-xs">
                           <div className="flex items-center justify-center gap-2">
-                            <span className="material-symbols-outlined animate-spin text-[#005FB7]">progress_activity</span>
+                            <span className="material-symbols-outlined animate-spin text-[#8c3f23] text-[18px]">
+                              progress_activity
+                            </span>
                             <span>Loading repository analytics...</span>
                           </div>
                         </td>
                       </tr>
                     ) : filteredProjects.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-[#75777e]">
+                        <td colSpan={6} className="py-10 text-center text-stone-500 text-xs">
                           No projects matching query.
                         </td>
                       </tr>
@@ -500,42 +467,34 @@ export default function ExecutiveDashboard() {
                       filteredProjects.map((project: any) => (
                         <tr
                           key={project.id}
-                          className="hover:bg-[#f2f4f7] transition-colors group"
+                          className="hover:bg-stone-50 transition-colors group"
                         >
-                          <td className="py-3 px-4 font-mono text-[#005FB7] font-semibold truncate max-w-[120px]">
+                          <td className="py-3 px-4 font-mono text-xs text-[#8c3f23] font-semibold whitespace-nowrap">
                             {project.project_code || project.id.substring(0, 8)}
                           </td>
-                          <td className="py-3 px-4 font-bold text-[#05162e]">
+                          <td className="py-3 px-4 font-semibold text-stone-900">
                             <Link
                               href={`/projects/${project.id}`}
-                              className="hover:text-[#005FB7] transition-colors"
+                              className="hover:text-[#8c3f23] transition-colors"
                             >
                               {project.name}
                             </Link>
                           </td>
-                          <td className="py-3 px-4 text-[#44474d]">
+                          <td className="py-3 px-4 text-xs text-stone-600">
                             {project.category}
                           </td>
-                          <td className="py-3 px-4 font-mono text-[#05162e] font-semibold">
+                          <td className="py-3 px-4 font-mono text-xs text-stone-700 font-semibold tabular-nums">
                             {project.revision || 'v1.0'}
                           </td>
                           <td className="py-3 px-4">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${
-                                project.status === 'In Design'
-                                  ? 'bg-[#d6e3ff] text-[#001b3c]'
-                                  : project.status === 'Approved'
-                                  ? 'bg-[#e2f0d9] text-[#1e4620]'
-                                  : 'bg-[#eceef1] text-[#44474d]'
-                              }`}
-                            >
-                              {project.status}
-                            </span>
+                            <Badge variant={getStatusBadgeVariant(project.status)} dot>
+                              {project.status || 'Active'}
+                            </Badge>
                           </td>
                           <td className="py-3 px-4 text-right">
                             <Link
                               href={`/projects/${project.id}`}
-                              className="px-2.5 py-1 rounded bg-[#005FB7] text-white font-bold text-[11px] hover:bg-[#05162e] transition-colors inline-flex items-center gap-1 shadow-2xs"
+                              className="px-2.5 py-1 rounded-md bg-white border border-stone-300 text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 font-semibold text-xs transition-colors inline-flex items-center gap-1"
                             >
                               <span>Open</span>
                               <span className="material-symbols-outlined text-[14px]">
@@ -549,150 +508,180 @@ export default function ExecutiveDashboard() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
 
-            {/* Discipline Categories Breakdown Grid */}
-            <div className="bg-white border border-[#c5c6ce] rounded p-4 shadow-xs flex flex-col gap-3">
-              <div className="flex justify-between items-center border-b border-[#e6e8eb] pb-2">
-                <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider font-mono flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-[#005FB7]">
-                    category
-                  </span>
-                  Engineering Disciplines Coverage
-                </h3>
-                <Link
-                  href="/categories"
-                  className="text-xs font-semibold text-[#005FB7] hover:underline"
-                >
-                  Explore All Categories
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
-                {categories.map((cat) => (
+            {/* Discipline Categories Coverage Card */}
+            <Card>
+              <CardHeader
+                icon="category"
+                title="Engineering Disciplines Coverage"
+                subtitle="Knowledge taxonomy across technical domains"
+                actions={
                   <Link
-                    key={cat.id}
-                    href={`/categories?id=${cat.id}`}
-                    className="border border-[#c5c6ce] hover:border-[#005FB7] rounded p-3 bg-[#f7f9fc] hover:bg-white transition-all group flex flex-col gap-2 shadow-2xs"
+                    href="/categories"
+                    className="text-xs font-semibold text-[#8c3f23] hover:underline"
                   >
-                    <div className="flex justify-between items-center">
-                      <div className="w-7 h-7 rounded bg-[#1b2b44] text-white flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[16px]">
-                          {cat.icon || 'folder'}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono font-bold text-[#005FB7] bg-[#d4e3ff] px-1.5 py-0.5 rounded">
-                        {cat.code}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-[#05162e] group-hover:text-[#005FB7] transition-colors">
-                        {cat.name}
-                      </h4>
-                      <p className="text-[11px] text-[#44474d] mt-0.5 line-clamp-1">
-                        {cat.description}
-                      </p>
-                    </div>
-                    <div className="text-[10px] font-mono text-[#75777e] pt-1.5 border-t border-[#e6e8eb] flex justify-between">
-                      <span>{cat.project_count || 0} Projects</span>
-                      <span>{cat.template_count || 0} Templates</span>
-                    </div>
+                    Explore All
                   </Link>
-                ))}
-              </div>
-            </div>
+                }
+              />
+              <CardBody>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/categories?id=${cat.id}`}
+                      className="border border-stone-200 hover:border-stone-400 rounded-lg p-3.5 bg-stone-50/70 hover:bg-white transition-all group flex flex-col gap-2.5 shadow-2xs"
+                    >
+                      <div className="flex justify-between items-center">
+                        <div className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center group-hover:bg-stone-900 group-hover:text-white group-hover:border-stone-900 transition-colors">
+                          <span className="material-symbols-outlined text-[17px]">
+                            {cat.icon || 'folder'}
+                          </span>
+                        </div>
+                        <Badge variant="brand" mono>
+                          {cat.code}
+                        </Badge>
+                      </div>
+                      <div>
+                        <h4 className="text-[13px] font-semibold text-stone-900 group-hover:text-[#8c3f23] transition-colors">
+                          {cat.name}
+                        </h4>
+                        <p className="text-xs text-stone-500 mt-0.5 line-clamp-2 leading-relaxed">
+                          {cat.description}
+                        </p>
+                      </div>
+                      <div className="text-[11px] font-mono text-stone-500 pt-2 border-t border-stone-200/80 flex justify-between tabular-nums mt-auto">
+                        <span>{cat.project_count || 0} Projects</span>
+                        <span>{cat.template_count || 0} Templates</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </CardBody>
+            </Card>
           </div>
 
-          {/* Right Column: Real-Time Audit Activity Stream & Actions */}
-          <div className="flex flex-col gap-6">
+          {/* Right Column (1/3 width) */}
+          <div className="flex flex-col gap-5">
             {/* Repository Audit Activity Stream */}
-            <div className="bg-white border border-[#c5c6ce] rounded p-4 shadow-xs flex flex-col gap-4">
-              <div className="flex justify-between items-center border-b border-[#e6e8eb] pb-3">
-                <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider font-mono flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-[#005FB7]">
-                    history
-                  </span>
-                  Repository Audit Stream
-                </h3>
-                <span className="text-[10px] text-[#75777e] font-mono">Live Logs</span>
-              </div>
-
-              <div className="flex flex-col gap-3">
+            <Card>
+              <CardHeader
+                icon="history"
+                title="Repository Audit Stream"
+                actions={
+                  <Badge variant="neutral" mono>
+                    Live
+                  </Badge>
+                }
+              />
+              <CardBody className="flex flex-col gap-2.5">
                 {activityLogs.length > 0 ? (
                   activityLogs.map((log) => {
-                    const initials = log.user_name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'SYS';
+                    const initials =
+                      log.user_name
+                        ?.split(' ')
+                        .map((n: string) => n[0])
+                        .join('')
+                        .substring(0, 2)
+                        .toUpperCase() || 'SYS';
                     const date = new Date(log.created_at);
                     const timeAgo = Math.floor((new Date().getTime() - date.getTime()) / 60000);
-                    const displayTime = timeAgo < 60 ? `${timeAgo || 1} mins ago` : timeAgo < 1440 ? `${Math.floor(timeAgo / 60)} hours ago` : `${Math.floor(timeAgo / 1440)} days ago`;
+                    const displayTime =
+                      timeAgo < 60
+                        ? `${timeAgo || 1}m ago`
+                        : timeAgo < 1440
+                        ? `${Math.floor(timeAgo / 60)}h ago`
+                        : `${Math.floor(timeAgo / 1440)}d ago`;
 
                     return (
-                      <div key={log.id} className="flex items-start gap-3 text-xs p-2.5 rounded bg-[#f7f9fc] border border-[#e6e8eb] shadow-2xs">
-                        <div className="w-6 h-6 rounded-full bg-[#1b2b44] text-white flex items-center justify-center font-bold text-[10px] shrink-0 font-mono">
+                      <div
+                        key={log.id}
+                        className="flex items-start gap-3 text-xs p-2.5 rounded-md bg-stone-50 border border-stone-200/80"
+                      >
+                        <div className="w-7 h-7 rounded-full bg-stone-800 text-white flex items-center justify-center font-semibold text-[10px] shrink-0 font-mono">
                           {initials}
                         </div>
-                        <div>
-                          <p className="text-[#191c1e]">
-                            <span className="font-bold text-[#05162e]">{log.user_name || 'System'}</span> {log.action}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-stone-700 leading-snug">
+                            <span className="font-semibold text-stone-900">
+                              {log.user_name || 'System'}
+                            </span>{' '}
+                            {log.action}
                             {log.details?.asset_name && (
                               <>
                                 {' '}
-                                <span className="font-mono text-[#005FB7] font-semibold">{log.details.asset_name}</span>
+                                <span className="font-mono text-[#8c3f23] font-semibold">
+                                  {log.details.asset_name}
+                                </span>
                               </>
                             )}
                           </p>
-                          <span className="text-[10px] text-[#75777e] font-mono mt-0.5 block">{displayTime}</span>
+                          <span className="text-[10px] text-stone-500 font-mono mt-1 block tabular-nums">
+                            {displayTime}
+                          </span>
                         </div>
                       </div>
                     );
                   })
                 ) : (
-                  <div className="text-xs text-[#75777e] p-4 text-center border border-[#e6e8eb] rounded bg-[#f7f9fc]">
+                  <div className="text-xs text-stone-500 p-6 text-center border border-dashed border-stone-200 rounded-md bg-stone-50">
                     No recent activity logs recorded.
                   </div>
                 )}
-              </div>
-            </div>
+              </CardBody>
+            </Card>
 
-            {/* Quick Executive Actions */}
-            <div className="bg-[#1b2b44] text-white rounded p-4 flex flex-col gap-3 shadow-xs border border-[#1b2b44]">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#8392b0]">
-                  bolt
-                </span>
-                Direct Repository Actions
-              </h3>
-              <p className="text-xs text-[#8392b0]">
-                Quick administrative links for lead engineers and project managers.
-              </p>
-              <div className="flex flex-col gap-2 mt-1">
-                <Link
-                  href="/projects?new=true"
-                  className="w-full py-2 px-3 bg-[#005FB7] hover:bg-[#00468a] text-white rounded text-xs font-bold flex items-center justify-between transition-colors shadow-2xs"
-                >
-                  <span>Register New Engineering Project</span>
-                  <span className="material-symbols-outlined text-[16px]">add</span>
-                </Link>
-
-                <Link
-                  href="/library"
-                  className="w-full py-2 px-3 bg-[#05162e] hover:bg-[#002a57] text-[#8392b0] hover:text-white rounded text-xs font-bold flex items-center justify-between transition-colors border border-[#384762]"
-                >
-                  <span>Open Hardware Catalog (/library)</span>
-                  <span className="material-symbols-outlined text-[16px]">menu_book</span>
-                </Link>
-
-                <Link
-                  href="/admin"
-                  className="w-full py-2 px-3 bg-[#05162e] hover:bg-[#002a57] text-[#8392b0] hover:text-white rounded text-xs font-bold flex items-center justify-between transition-colors border border-[#384762]"
-                >
-                  <span>Provision Employees (/admin)</span>
-                  <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
-                </Link>
-              </div>
-            </div>
+            {/* Portfolio Lifecycle Status Breakdown */}
+            <Card>
+              <CardHeader
+                icon="pie_chart"
+                title="Portfolio Status Breakdown"
+                subtitle="Distribution across engineering delivery gates"
+              />
+              <CardBody className="flex flex-col gap-3">
+                {Object.keys(statusBreakdown).length > 0 ? (
+                  Object.entries(statusBreakdown)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([status, count]) => {
+                      const pct = projects.length > 0 ? Math.round((count / projects.length) * 100) : 0;
+                      const barColor =
+                        status.toLowerCase() === 'approved' || status.toLowerCase() === 'completed'
+                          ? 'bg-emerald-700'
+                          : status.toLowerCase() === 'in design'
+                          ? 'bg-[#8c3f23]'
+                          : status.toLowerCase() === 'under review'
+                          ? 'bg-amber-600'
+                          : 'bg-stone-500';
+                      return (
+                        <div key={status} className="flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-stone-800">{status}</span>
+                            <span className="font-mono text-[11px] text-stone-600 tabular-nums">
+                              {count} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${barColor}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                ) : (
+                  <div className="text-xs text-stone-500 py-4 text-center">
+                    No project status records available.
+                  </div>
+                )}
+              </CardBody>
+            </Card>
           </div>
         </div>
       </main>
+
+      <AppFooter />
     </div>
   );
 }

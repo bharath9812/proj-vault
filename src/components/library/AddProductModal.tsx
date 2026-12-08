@@ -210,11 +210,11 @@ export function AddProductModal({
   const [certOptions, setCertOptions] = useState<{ name: string; badge_color: string; icon: string }[]>([
     { name: 'Microsoft Teams Rooms', badge_color: '#6264A7', icon: 'groups' },
     { name: 'Zoom Rooms', badge_color: '#0B5CFF', icon: 'videocam' },
-    { name: 'Cisco Webex', badge_color: '#005FB7', icon: 'hub' },
+    { name: 'Cisco Webex', badge_color: '#8c3f23', icon: 'hub' },
     { name: 'Google Meet', badge_color: '#00832D', icon: 'video_call' },
     { name: 'Barco ClickShare Approved', badge_color: '#E30613', icon: 'cast' },
-    { name: 'Tencent Meeting', badge_color: '#005FB7', icon: 'hub' },
-    { name: 'Universal USB UVC', badge_color: '#05162e', icon: 'usb' },
+    { name: 'Tencent Meeting', badge_color: '#8c3f23', icon: 'hub' },
+    { name: 'Universal USB UVC', badge_color: '#1c1917', icon: 'usb' },
   ]);
 
   const [selectedCerts, setSelectedCerts] = useState<string[]>([
@@ -293,7 +293,7 @@ export function AddProductModal({
         setSelectedCerts(certs.map((c) => c.name));
         certs.forEach((c) => {
           if (!certOptions.some((opt) => opt.name.toLowerCase() === c.name.toLowerCase())) {
-            setCertOptions((prev) => [...prev, { name: c.name, badge_color: '#005FB7', icon: 'verified' }]);
+            setCertOptions((prev) => [...prev, { name: c.name, badge_color: '#8c3f23', icon: 'verified' }]);
           }
         });
 
@@ -739,7 +739,7 @@ export function AddProductModal({
     if (!newCertInput.trim()) return;
     const name = newCertInput.trim();
     if (!certOptions.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-      setCertOptions((prev) => [...prev, { name, badge_color: '#005FB7', icon: 'verified' }]);
+      setCertOptions((prev) => [...prev, { name, badge_color: '#8c3f23', icon: 'verified' }]);
     }
     if (!selectedCerts.includes(name)) {
       setSelectedCerts((prev) => [...prev, name]);
@@ -942,7 +942,7 @@ export function AddProductModal({
         const matched = certOptions.find((c) => c.name === certName);
         return {
           name: certName,
-          badge_color: matched ? matched.badge_color : '#005FB7',
+          badge_color: matched ? matched.badge_color : '#8c3f23',
           icon: matched ? matched.icon : 'verified',
         };
       });
@@ -1099,28 +1099,28 @@ export function AddProductModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#f7f9fc] border border-[#c5c6ce] rounded-xl shadow-2xl w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-stone-950/60 flex items-center justify-center p-4">
+      <div className="bg-[#faf9f6] border border-stone-200 rounded-xl shadow-2xl w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#c5c6ce] flex items-center justify-between bg-white shrink-0">
+        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded bg-[#005FB7]/10 text-[#005FB7] flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded bg-[#8c3f23]/10 text-[#8c3f23] flex items-center justify-center font-bold">
               <span className="material-symbols-outlined text-[20px]">
                 {editProduct ? 'edit_note' : 'add_box'}
               </span>
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#05162e]">
+              <h2 className="text-base font-bold text-[#1c1917]">
                 {editProduct ? `Edit Hardware Model: ${editProduct.model_name}` : 'Add New Hardware Product'}
               </h2>
-              <p className="text-xs text-[#75777e]">
+              <p className="text-xs text-stone-500">
                 Upload high-res product photos, pin hero images, attach CAD/PDF diagrams, and create custom form sections.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg border border-[#c5c6ce] hover:bg-[#eceef1] text-[#45474c] flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg border border-stone-300 hover:bg-[#faf9f6] text-[#57534e] flex items-center justify-center transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
@@ -1129,16 +1129,16 @@ export function AddProductModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
           {errorMsg && (
-            <div className="p-3 bg-[#ba1a1a]/10 border border-[#ba1a1a]/30 rounded-lg text-[#ba1a1a] text-xs flex items-center gap-2">
+            <div className="p-3 bg-[#842921]/10 border border-[#842921]/30 rounded-lg text-[#842921] text-xs flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">error</span>
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Form Section Manager & Custom Section Creator Bar */}
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#05162e] uppercase font-mono">
-              <span className="material-symbols-outlined text-[16px] text-[#005FB7]">dashboard_customize</span>
+          <div className="bg-white border border-stone-300 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#1c1917] uppercase font-mono">
+              <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">dashboard_customize</span>
               <span>Form Section Manager:</span>
             </div>
 
@@ -1148,8 +1148,8 @@ export function AddProductModal({
                 onClick={() => setShowImagesSection(!showImagesSection)}
                 className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 border transition-all ${
                   showImagesSection
-                    ? 'bg-[#005FB7] text-white border-[#005FB7]'
-                    : 'bg-[#eceef1] text-[#75777e] border-[#c5c6ce] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white border-[#1c1917]'
+                    : 'bg-[#faf9f6] text-stone-500 border-stone-300 hover:text-[#1c1917]'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">
@@ -1163,8 +1163,8 @@ export function AddProductModal({
                 onClick={() => setShowDocsSection(!showDocsSection)}
                 className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 border transition-all ${
                   showDocsSection
-                    ? 'bg-[#005FB7] text-white border-[#005FB7]'
-                    : 'bg-[#eceef1] text-[#75777e] border-[#c5c6ce] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white border-[#1c1917]'
+                    : 'bg-[#faf9f6] text-stone-500 border-stone-300 hover:text-[#1c1917]'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">
@@ -1178,8 +1178,8 @@ export function AddProductModal({
                 onClick={() => setShowSpecsSection(!showSpecsSection)}
                 className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 border transition-all ${
                   showSpecsSection
-                    ? 'bg-[#005FB7] text-white border-[#005FB7]'
-                    : 'bg-[#eceef1] text-[#75777e] border-[#c5c6ce] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white border-[#1c1917]'
+                    : 'bg-[#faf9f6] text-stone-500 border-stone-300 hover:text-[#1c1917]'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">
@@ -1193,8 +1193,8 @@ export function AddProductModal({
                 onClick={() => setShowCertificationsSection(!showCertificationsSection)}
                 className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 border transition-all ${
                   showCertificationsSection
-                    ? 'bg-[#005FB7] text-white border-[#005FB7]'
-                    : 'bg-[#eceef1] text-[#75777e] border-[#c5c6ce] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white border-[#1c1917]'
+                    : 'bg-[#faf9f6] text-stone-500 border-stone-300 hover:text-[#1c1917]'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">
@@ -1208,8 +1208,8 @@ export function AddProductModal({
                 onClick={() => setShowFeaturesSection(!showFeaturesSection)}
                 className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 border transition-all ${
                   showFeaturesSection
-                    ? 'bg-[#005FB7] text-white border-[#005FB7]'
-                    : 'bg-[#eceef1] text-[#75777e] border-[#c5c6ce] hover:text-[#05162e]'
+                    ? 'bg-[#1c1917] text-white border-[#1c1917]'
+                    : 'bg-[#faf9f6] text-stone-500 border-stone-300 hover:text-[#1c1917]'
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">
@@ -1221,7 +1221,7 @@ export function AddProductModal({
               <button
                 type="button"
                 onClick={handleAddCustomSection}
-                className="px-3 py-1 bg-[#05162e] text-white hover:bg-[#005FB7] rounded text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs ml-2"
+                className="px-3 py-1 bg-[#1c1917] text-white hover:bg-[#1c1917] rounded text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs ml-2"
                 title="Create an entirely custom section with custom parameters"
               >
                 <span className="material-symbols-outlined text-[15px]">extension</span>
@@ -1231,25 +1231,25 @@ export function AddProductModal({
           </div>
 
           {/* Section 1: Classification & Taxonomy */}
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-            <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
-              <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                <span className="material-symbols-outlined text-[16px] text-[#005FB7]">account_tree</span>
+          <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
+              <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">account_tree</span>
                 1. Hardware Classification & Brand Hierarchy
               </h3>
-              <span className="text-[11px] text-[#75777e]">Required for catalog taxonomy</span>
+              <span className="text-[11px] text-stone-500">Required for catalog taxonomy</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#05162e]">
-                    Brand <span className="text-[#ba1a1a]">*</span>
+                  <label className="block text-xs font-bold text-[#1c1917]">
+                    Brand <span className="text-[#842921]">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowAddBrandModal(true)}
-                    className="text-[11px] font-bold text-[#005FB7] hover:underline flex items-center gap-0.5"
+                    className="text-[11px] font-bold text-[#8c3f23] hover:underline flex items-center gap-0.5"
                   >
                     <span className="material-symbols-outlined text-[13px]">add_circle</span>
                     <span>New Brand</span>
@@ -1260,7 +1260,7 @@ export function AddProductModal({
                     value={brandId}
                     onChange={(e) => setBrandId(e.target.value)}
                     required
-                    className="w-full appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] focus:ring-1 focus:ring-[#005FB7] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none transition-all"
+                    className="w-full appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] focus:ring-1 focus:ring-[#8c3f23] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none transition-all"
                   >
                     <option value="">Select Manufacturer Brand</option>
                     {localBrands.map((b) => (
@@ -1269,7 +1269,7 @@ export function AddProductModal({
                       </option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 group-hover:text-[#8c3f23] pointer-events-none transition-colors">
                     unfold_more
                   </span>
                 </div>
@@ -1277,13 +1277,13 @@ export function AddProductModal({
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#05162e]">
-                    Discipline Category <span className="text-[#ba1a1a]">*</span>
+                  <label className="block text-xs font-bold text-[#1c1917]">
+                    Discipline Category <span className="text-[#842921]">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowAddCategoryModal(true)}
-                    className="text-[11px] font-bold text-[#005FB7] hover:underline flex items-center gap-0.5"
+                    className="text-[11px] font-bold text-[#8c3f23] hover:underline flex items-center gap-0.5"
                   >
                     <span className="material-symbols-outlined text-[13px]">add_circle</span>
                     <span>New Category</span>
@@ -1294,7 +1294,7 @@ export function AddProductModal({
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
                     required
-                    className="w-full appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] focus:ring-1 focus:ring-[#005FB7] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none transition-all"
+                    className="w-full appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] focus:ring-1 focus:ring-[#8c3f23] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none transition-all"
                   >
                     <option value="">Select Category</option>
                     {localCategories.map((c) => (
@@ -1303,7 +1303,7 @@ export function AddProductModal({
                       </option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 group-hover:text-[#8c3f23] pointer-events-none transition-colors">
                     unfold_more
                   </span>
                 </div>
@@ -1311,13 +1311,13 @@ export function AddProductModal({
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#05162e]">
+                  <label className="block text-xs font-bold text-[#1c1917]">
                     Product Family / Line
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowAddFamilyModal(true)}
-                    className="text-[11px] font-bold text-[#005FB7] hover:underline flex items-center gap-0.5"
+                    className="text-[11px] font-bold text-[#8c3f23] hover:underline flex items-center gap-0.5"
                   >
                     <span className="material-symbols-outlined text-[13px]">add_circle</span>
                     <span>New Line/Series</span>
@@ -1327,7 +1327,7 @@ export function AddProductModal({
                   <select
                     value={familyId}
                     onChange={(e) => setFamilyId(e.target.value)}
-                    className="w-full appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] focus:ring-1 focus:ring-[#005FB7] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none transition-all"
+                    className="w-full appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] focus:ring-1 focus:ring-[#8c3f23] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none transition-all"
                   >
                     <option value="">No Specific Family (Standalone)</option>
                     {filteredFamilies.map((f) => (
@@ -1336,7 +1336,7 @@ export function AddProductModal({
                       </option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 group-hover:text-[#8c3f23] pointer-events-none transition-colors">
                     unfold_more
                   </span>
                 </div>
@@ -1345,18 +1345,18 @@ export function AddProductModal({
           </div>
 
           {/* Section 2: Model Identification & Sizing */}
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-            <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
-              <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                <span className="material-symbols-outlined text-[16px] text-[#005FB7]">badge</span>
+          <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
+              <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">badge</span>
                 2. Model Identification & Deployment Sizing
               </h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
-                  Model Name <span className="text-[#ba1a1a]">*</span>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
+                  Model Name <span className="text-[#842921]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1364,13 +1364,13 @@ export function AddProductModal({
                   onChange={(e) => handleModelNameChange(e.target.value)}
                   placeholder="e.g. Rally Bar + Tap IP"
                   required
-                  className="w-full bg-white border border-[#c5c6ce] rounded px-3 py-2 text-xs font-semibold text-[#191c1e] focus:border-[#005FB7] focus:outline-none"
+                  className="w-full bg-white border border-stone-300 rounded px-3 py-2 text-xs font-semibold text-[#1c1917] focus:border-[#8c3f23] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
-                  URL Slug <span className="text-[#ba1a1a]">*</span>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
+                  URL Slug <span className="text-[#842921]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1378,12 +1378,12 @@ export function AddProductModal({
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="rally-bar-tap-ip"
                   required
-                  className="w-full bg-white border border-[#c5c6ce] rounded px-3 py-2 text-xs font-mono text-[#191c1e] focus:border-[#005FB7] focus:outline-none"
+                  className="w-full bg-white border border-stone-300 rounded px-3 py-2 text-xs font-mono text-[#1c1917] focus:border-[#8c3f23] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
                   SKU / Part Number
                 </label>
                 <input
@@ -1391,12 +1391,12 @@ export function AddProductModal({
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   placeholder="960-001308 / CS-BAR-K9"
-                  className="w-full bg-white border border-[#c5c6ce] rounded px-3 py-2 text-xs font-mono text-[#191c1e] focus:border-[#005FB7] focus:outline-none"
+                  className="w-full bg-white border border-stone-300 rounded px-3 py-2 text-xs font-mono text-[#1c1917] focus:border-[#8c3f23] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
                   Engineering Tagline / Summary
                 </label>
                 <input
@@ -1404,13 +1404,13 @@ export function AddProductModal({
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
                   placeholder="Premier all-in-one video bar for medium rooms."
-                  className="w-full bg-white border border-[#c5c6ce] rounded px-3 py-2 text-xs text-[#191c1e] focus:border-[#005FB7] focus:outline-none"
+                  className="w-full bg-white border border-stone-300 rounded px-3 py-2 text-xs text-[#1c1917] focus:border-[#8c3f23] focus:outline-none"
                 />
               </div>
 
               {/* Dynamic Seating Capacity Matrix */}
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
                   Seating Capacity Matrix
                 </label>
                 <div className="flex flex-col gap-1.5">
@@ -1423,7 +1423,7 @@ export function AddProductModal({
                         setIsCustomSeating(val === 'Custom');
                         if (val !== 'Custom') setCustomSeating('');
                       }}
-                      className="w-full appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none"
+                      className="w-full appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none"
                     >
                       <option value="2–4 People">2–4 People (Huddle / Phone Booth)</option>
                       <option value="4–8 People">4–8 People (Small Focus Room)</option>
@@ -1442,7 +1442,7 @@ export function AddProductModal({
                       )}
                       <option value="Custom">+ Custom Seating Capacity...</option>
                     </select>
-                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] pointer-events-none">
+                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 pointer-events-none">
                       unfold_more
                     </span>
                   </div>
@@ -1453,7 +1453,7 @@ export function AddProductModal({
                       value={customSeating}
                       onChange={(e) => setCustomSeating(e.target.value)}
                       placeholder="Enter custom seating capacity (e.g., 24–32 People)"
-                      className="w-full bg-white border border-[#005FB7] rounded px-3 py-1.5 text-xs text-[#05162e] font-semibold"
+                      className="w-full bg-white border border-[#1c1917] rounded px-3 py-1.5 text-xs text-[#1c1917] font-semibold"
                     />
                   )}
                 </div>
@@ -1461,7 +1461,7 @@ export function AddProductModal({
 
               {/* Dynamic Room Size Classification */}
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">
                   Room Size Classification
                 </label>
                 <div className="flex flex-col gap-1.5">
@@ -1474,7 +1474,7 @@ export function AddProductModal({
                         setIsCustomRoomSize(val === 'Custom');
                         if (val !== 'Custom') setCustomRoomSize('');
                       }}
-                      className="w-full appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none"
+                      className="w-full appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] rounded-lg pl-3 pr-8 py-2 text-xs font-semibold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none"
                     >
                       <option value="Huddle">Huddle Space (Up to 100 sq ft)</option>
                       <option value="Small">Small Room (100–200 sq ft)</option>
@@ -1492,7 +1492,7 @@ export function AddProductModal({
                       )}
                       <option value="Custom">+ Custom Room Dimension...</option>
                     </select>
-                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#75777e] pointer-events-none">
+                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-stone-500 pointer-events-none">
                       unfold_more
                     </span>
                   </div>
@@ -1503,7 +1503,7 @@ export function AddProductModal({
                       value={customRoomSize}
                       onChange={(e) => setCustomRoomSize(e.target.value)}
                       placeholder="Enter custom room size (e.g. Executive Boardroom 1,200 sq ft)"
-                      className="w-full bg-white border border-[#005FB7] rounded px-3 py-1.5 text-xs text-[#05162e] font-semibold"
+                      className="w-full bg-white border border-[#1c1917] rounded px-3 py-1.5 text-xs text-[#1c1917] font-semibold"
                     />
                   )}
                 </div>
@@ -1513,15 +1513,15 @@ export function AddProductModal({
 
           {/* Section 3: Product Images & Hero Card Showcase */}
           {showImagesSection && (
-            <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
+            <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
                 <div>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-[#005FB7]">photo_library</span>
+                  <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">photo_library</span>
                     3. Product Images & Hero Card Showcase
                   </h3>
-                  <p className="text-[11px] text-[#75777e] mt-0.5">
-                    Upload multiple product images or provide URLs. Pin one as the <strong className="text-[#005FB7]">⭐ Hero Card Cover</strong>.
+                  <p className="text-[11px] text-stone-500 mt-0.5">
+                    Upload multiple product images or provide URLs. Pin one as the <strong className="text-[#8c3f23]">⭐ Hero Card Cover</strong>.
                   </p>
                 </div>
 
@@ -1537,7 +1537,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => imageFileInputRef.current?.click()}
-                    className="px-3 py-1.5 bg-[#005FB7] text-white rounded text-xs font-bold hover:bg-[#05162e] transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-3 py-1.5 bg-[#1c1917] text-white rounded text-xs font-bold hover:bg-[#292524] transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[16px]">upload_file</span>
                     <span>Upload Image Files</span>
@@ -1546,7 +1546,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={handleAddImageUrl}
-                    className="px-3 py-1.5 bg-white border border-[#c5c6ce] text-[#05162e] hover:bg-[#eceef1] rounded text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-3 py-1.5 bg-white border border-stone-300 text-[#1c1917] hover:bg-[#faf9f6] rounded text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[16px]">link</span>
                     <span>Add via URL</span>
@@ -1555,7 +1555,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => setShowImagesSection(false)}
-                    className="px-2 py-1 bg-[#eceef1] text-[#75777e] hover:text-[#ba1a1a] rounded text-[11px] font-bold"
+                    className="px-2 py-1 bg-[#faf9f6] text-stone-500 hover:text-[#842921] rounded text-[11px] font-bold"
                   >
                     Hide Section
                   </button>
@@ -1570,8 +1570,8 @@ export function AddProductModal({
                       key={index}
                       className={`border rounded-lg p-3 flex flex-col gap-2 relative transition-all ${
                         img.isHero
-                          ? 'border-[#005FB7] bg-[#d6e3ff]/20 shadow-xs'
-                          : 'border-[#c5c6ce] bg-[#f7f9fc]'
+                          ? 'border-[#8c3f23] bg-[#faf9f6]/20 shadow-xs'
+                          : 'border-stone-300 bg-[#faf9f6]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -1580,8 +1580,8 @@ export function AddProductModal({
                           onClick={() => handlePinHeroImage(index)}
                           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all ${
                             img.isHero
-                              ? 'bg-[#005FB7] text-white shadow-xs'
-                              : 'bg-white border border-[#c5c6ce] text-[#75777e] hover:border-[#005FB7]'
+                              ? 'bg-[#1c1917] text-white shadow-xs'
+                              : 'bg-white border border-stone-300 text-stone-500 hover:border-stone-400'
                           }`}
                         >
                           <span className="material-symbols-outlined text-[12px]">
@@ -1593,14 +1593,14 @@ export function AddProductModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveImageItem(index)}
-                          className="text-[#ba1a1a] hover:bg-[#ba1a1a]/10 p-1 rounded"
+                          className="text-[#842921] hover:bg-[#842921]/10 p-1 rounded"
                         >
                           <span className="material-symbols-outlined text-[16px]">delete</span>
                         </button>
                       </div>
 
                       {img.previewUrl || img.url ? (
-                        <div className="w-full h-32 bg-white rounded border border-[#c5c6ce] overflow-hidden flex items-center justify-center p-2">
+                        <div className="w-full h-32 bg-white rounded border border-stone-300 overflow-hidden flex items-center justify-center p-2">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={img.previewUrl || img.url}
@@ -1609,7 +1609,7 @@ export function AddProductModal({
                           />
                         </div>
                       ) : (
-                        <div className="w-full h-32 bg-white rounded border border-dashed border-[#c5c6ce] flex items-center justify-center text-xs text-[#75777e]">
+                        <div className="w-full h-32 bg-white rounded border border-dashed border-stone-300 flex items-center justify-center text-xs text-stone-500">
                           Paste image URL below
                         </div>
                       )}
@@ -1623,7 +1623,7 @@ export function AddProductModal({
                           setStagedImages(updated);
                         }}
                         placeholder="Caption / Angle Title"
-                        className="bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-semibold text-[#05162e]"
+                        className="bg-white border border-stone-300 rounded px-2 py-1 text-xs font-semibold text-[#1c1917]"
                       />
 
                       {img.sourceMode === 'url' && (
@@ -1632,16 +1632,16 @@ export function AddProductModal({
                           value={img.url}
                           onChange={(e) => handleUpdateImageUrl(index, e.target.value)}
                           placeholder="https://... image URL"
-                          className="bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-mono text-[#191c1e]"
+                          className="bg-white border border-stone-300 rounded px-2 py-1 text-xs font-mono text-[#1c1917]"
                         />
                       )}
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-6 border border-dashed border-[#c5c6ce] rounded-lg text-center bg-[#f7f9fc] flex flex-col items-center justify-center gap-2">
-                  <span className="material-symbols-outlined text-[32px] text-[#75777e]">add_a_photo</span>
-                  <p className="text-xs text-[#75777e]">
+                <div className="p-6 border border-dashed border-stone-300 rounded-lg text-center bg-[#faf9f6] flex flex-col items-center justify-center gap-2">
+                  <span className="material-symbols-outlined text-[32px] text-stone-500">add_a_photo</span>
+                  <p className="text-xs text-stone-500">
                     No images added yet. Click <strong>Upload Image Files</strong> or <strong>Add via URL</strong> above.
                   </p>
                 </div>
@@ -1651,14 +1651,14 @@ export function AddProductModal({
 
           {/* Section 4: Technical Documents, CAD & Wiring Schematics */}
           {showDocsSection && (
-            <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
+            <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
                 <div>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-[#005FB7]">folder_zip</span>
+                  <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">folder_zip</span>
                     4. Technical Documents, CAD & Wiring Schematics
                   </h3>
-                  <p className="text-[11px] text-[#75777e] mt-0.5">
+                  <p className="text-[11px] text-stone-500 mt-0.5">
                     Attach PDF datasheets, Draw.io wiring diagrams, CAD/DWG drawings, and user manuals.
                   </p>
                 </div>
@@ -1675,7 +1675,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => docFileInputRef.current?.click()}
-                    className="px-3 py-1.5 bg-[#005FB7] text-white rounded text-xs font-bold hover:bg-[#05162e] transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-3 py-1.5 bg-[#1c1917] text-white rounded text-xs font-bold hover:bg-[#292524] transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[16px]">upload_file</span>
                     <span>Upload Files</span>
@@ -1684,7 +1684,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={handleAddDocUrl}
-                    className="px-3 py-1.5 bg-white border border-[#c5c6ce] text-[#05162e] hover:bg-[#eceef1] rounded text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
+                    className="px-3 py-1.5 bg-white border border-stone-300 text-[#1c1917] hover:bg-[#faf9f6] rounded text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[16px]">add_link</span>
                     <span>Add Document URL</span>
@@ -1693,7 +1693,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => setShowDocsSection(false)}
-                    className="px-2 py-1 bg-[#eceef1] text-[#75777e] hover:text-[#ba1a1a] rounded text-[11px] font-bold"
+                    className="px-2 py-1 bg-[#faf9f6] text-stone-500 hover:text-[#842921] rounded text-[11px] font-bold"
                   >
                     Hide Section
                   </button>
@@ -1706,10 +1706,10 @@ export function AddProductModal({
                   {stagedDocs.map((doc, dIdx) => (
                     <div
                       key={dIdx}
-                      className="p-3 bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
+                      className="p-3 bg-[#faf9f6] border border-stone-300 rounded-lg flex items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-3 flex-1">
-                        <div className="w-8 h-8 rounded bg-[#005FB7]/10 text-[#005FB7] flex items-center justify-center font-bold">
+                        <div className="w-8 h-8 rounded bg-[#8c3f23]/10 text-[#8c3f23] flex items-center justify-center font-bold">
                           <span className="material-symbols-outlined text-[18px]">
                             {doc.type === 'pdf_datasheet' ? 'picture_as_pdf' : doc.type === 'drawio_svg' ? 'account_tree' : 'description'}
                           </span>
@@ -1720,7 +1720,7 @@ export function AddProductModal({
                             value={doc.title}
                             onChange={(e) => handleUpdateDocField(dIdx, 'title', e.target.value)}
                             placeholder="Document Title (e.g. Architectural Datasheet)"
-                            className="bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-bold text-[#05162e]"
+                            className="bg-white border border-stone-300 rounded px-2 py-1 text-xs font-bold text-[#1c1917]"
                           />
                           {doc.sourceMode === 'url' && (
                             <input
@@ -1728,7 +1728,7 @@ export function AddProductModal({
                               value={doc.url}
                               onChange={(e) => handleUpdateDocField(dIdx, 'url', e.target.value)}
                               placeholder="https://... file URL"
-                              className="bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-mono text-[#191c1e]"
+                              className="bg-white border border-stone-300 rounded px-2 py-1 text-xs font-mono text-[#1c1917]"
                             />
                           )}
                         </div>
@@ -1738,7 +1738,7 @@ export function AddProductModal({
                         <select
                           value={doc.type}
                           onChange={(e) => handleUpdateDocField(dIdx, 'type', e.target.value as any)}
-                          className="bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-semibold text-[#05162e]"
+                          className="bg-white border border-stone-300 rounded px-2 py-1 text-xs font-semibold text-[#1c1917]"
                         >
                           <option value="pdf_datasheet">PDF Datasheet</option>
                           <option value="drawio_svg">Draw.io / Wiring Diagram</option>
@@ -1748,7 +1748,7 @@ export function AddProductModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveDocItem(dIdx)}
-                          className="text-[#ba1a1a] hover:bg-[#ba1a1a]/10 p-1 rounded"
+                          className="text-[#842921] hover:bg-[#842921]/10 p-1 rounded"
                         >
                           <span className="material-symbols-outlined text-[16px]">delete</span>
                         </button>
@@ -1757,7 +1757,7 @@ export function AddProductModal({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#75777e] italic text-center py-2">
+                <p className="text-xs text-stone-500 italic text-center py-2">
                   No supplementary engineering files attached yet. Click "Upload Files" or "Add Document URL" above.
                 </p>
               )}
@@ -1766,14 +1766,14 @@ export function AddProductModal({
 
           {/* Section 5: Technical Specifications Builder */}
           {showSpecsSection && (
-            <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
+            <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
                 <div>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-[#005FB7]">tune</span>
+                  <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">tune</span>
                     5. Technical Specifications Builder (Structured Groups)
                   </h3>
-                  <p className="text-[11px] text-[#75777e]">
+                  <p className="text-[11px] text-stone-500">
                     Grouped engineering parameters. Add or remove entire spec groups cleanly.
                   </p>
                 </div>
@@ -1781,7 +1781,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={handleAddSpecGroup}
-                    className="px-2.5 py-1 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs"
+                    className="px-2.5 py-1 bg-[#1c1917] text-white hover:bg-[#292524] rounded text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[14px]">add</span>
                     <span>Add Spec Group</span>
@@ -1789,7 +1789,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => setShowSpecsSection(false)}
-                    className="px-2 py-1 bg-[#eceef1] text-[#75777e] hover:text-[#ba1a1a] rounded text-[11px] font-bold"
+                    className="px-2 py-1 bg-[#faf9f6] text-stone-500 hover:text-[#842921] rounded text-[11px] font-bold"
                     title="Remove Section"
                   >
                     Hide Section
@@ -1801,21 +1801,21 @@ export function AddProductModal({
                 {specGroups.map((grp, gIdx) => (
                   <div
                     key={gIdx}
-                    className="bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg p-4 flex flex-col gap-3 shadow-2xs"
+                    className="bg-[#faf9f6] border border-stone-300 rounded-lg p-4 flex flex-col gap-3 shadow-2xs"
                   >
-                    <div className="flex items-center justify-between gap-3 border-b border-[#e6e8eb] pb-2">
+                    <div className="flex items-center justify-between gap-3 border-b border-stone-200 pb-2">
                       <input
                         type="text"
                         value={grp.group}
                         onChange={(e) => handleSpecGroupTitleChange(gIdx, e.target.value)}
                         placeholder="Group Title (e.g. Acoustics)"
-                        className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1 text-xs font-bold text-[#05162e] focus:border-[#005FB7] focus:outline-none flex-1 max-w-sm"
+                        className="bg-white border border-stone-300 rounded px-2.5 py-1 text-xs font-bold text-[#1c1917] focus:border-[#8c3f23] focus:outline-none flex-1 max-w-sm"
                       />
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleAddSpecItem(gIdx)}
-                          className="text-xs text-[#005FB7] hover:underline font-bold flex items-center gap-0.5"
+                          className="text-xs text-[#8c3f23] hover:underline font-bold flex items-center gap-0.5"
                         >
                           <span className="material-symbols-outlined text-[14px]">add_circle</span>
                           Add Parameter
@@ -1823,7 +1823,7 @@ export function AddProductModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveSpecGroup(gIdx)}
-                          className="text-[#ba1a1a] hover:bg-[#ba1a1a]/10 px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 border border-[#ffb4ab]"
+                          className="text-[#842921] hover:bg-[#842921]/10 px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 border border-[#e5c5c0]"
                           title="Remove entire spec group"
                         >
                           <span className="material-symbols-outlined text-[14px]">delete</span>
@@ -1842,7 +1842,7 @@ export function AddProductModal({
                               handleSpecItemChange(gIdx, iIdx, 'label', e.target.value)
                             }
                             placeholder="Label (e.g. FoV)"
-                            className="w-1/3 bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-medium text-[#05162e]"
+                            className="w-1/3 bg-white border border-stone-300 rounded px-2 py-1 text-xs font-medium text-[#1c1917]"
                           />
                           <input
                             type="text"
@@ -1851,12 +1851,12 @@ export function AddProductModal({
                               handleSpecItemChange(gIdx, iIdx, 'value', e.target.value)
                             }
                             placeholder="Value (e.g. 120°)"
-                            className="flex-1 bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs text-[#191c1e]"
+                            className="flex-1 bg-white border border-stone-300 rounded px-2 py-1 text-xs text-[#1c1917]"
                           />
                           <button
                             type="button"
                             onClick={() => handleRemoveSpecItem(gIdx, iIdx)}
-                            className="text-[#ba1a1a] hover:bg-[#ba1a1a]/10 p-1 rounded"
+                            className="text-[#842921] hover:bg-[#842921]/10 p-1 rounded"
                           >
                             <span className="material-symbols-outlined text-[14px]">close</span>
                           </button>
@@ -1871,21 +1871,21 @@ export function AddProductModal({
 
           {/* Section 6: Ecosystem Platform Certifications */}
           {showCertificationsSection && (
-            <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
+            <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
                 <div>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-[#005FB7]">verified</span>
+                  <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">verified</span>
                     6. Ecosystem Platform Certifications
                   </h3>
-                  <p className="text-[11px] text-[#75777e]">
+                  <p className="text-[11px] text-stone-500">
                     Toggle certifications or add custom platforms (e.g. Barco, Q-SYS, Extron NaV).
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowCertificationsSection(false)}
-                  className="px-2 py-1 bg-[#eceef1] text-[#75777e] hover:text-[#ba1a1a] rounded text-[11px] font-bold"
+                  className="px-2 py-1 bg-[#faf9f6] text-stone-500 hover:text-[#842921] rounded text-[11px] font-bold"
                 >
                   Hide Section
                 </button>
@@ -1904,12 +1904,12 @@ export function AddProductModal({
                     }
                   }}
                   placeholder="Add Custom Certification (e.g. Extron NaV, Q-SYS Core)"
-                  className="flex-1 bg-white border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e] focus:border-[#005FB7] focus:outline-none font-semibold"
+                  className="flex-1 bg-white border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917] focus:border-[#8c3f23] focus:outline-none font-semibold"
                 />
                 <button
                   type="button"
                   onClick={(e) => handleAddCustomCert(e as any)}
-                  className="px-3 py-1.5 bg-[#005FB7] text-white rounded text-xs font-bold hover:bg-[#05162e] transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 bg-[#1c1917] text-white rounded text-xs font-bold hover:bg-[#292524] transition-colors flex items-center gap-1"
                 >
                   <span className="material-symbols-outlined text-[14px]">add</span>
                   <span>Add Cert</span>
@@ -1924,8 +1924,8 @@ export function AddProductModal({
                       key={c.name}
                       className={`px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 border transition-all ${
                         selected
-                          ? 'bg-[#005FB7] text-white border-[#005FB7] shadow-xs'
-                          : 'bg-[#f7f9fc] text-[#45474c] border-[#c5c6ce] hover:border-[#005FB7]'
+                          ? 'bg-[#1c1917] text-white border-[#1c1917] shadow-xs'
+                          : 'bg-[#faf9f6] text-[#57534e] border-stone-300 hover:border-stone-400'
                       }`}
                     >
                       <button
@@ -1956,14 +1956,14 @@ export function AddProductModal({
 
           {/* Section 7: Key Features & Architectural Highlights */}
           {showFeaturesSection && (
-            <div className="bg-white border border-[#c5c6ce] rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-[#eceef1] pb-2.5">
+            <div className="bg-white border border-stone-300 rounded-lg p-5 flex flex-col gap-4 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-[#f5f5f4] pb-2.5">
                 <div>
-                  <h3 className="text-xs font-bold text-[#05162e] uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-[#005FB7]">star</span>
+                  <h3 className="text-xs font-bold text-[#1c1917] uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <span className="material-symbols-outlined text-[16px] text-[#8c3f23]">star</span>
                     7. Key Features & Architectural Highlights
                   </h3>
-                  <p className="text-[11px] text-[#75777e]">
+                  <p className="text-[11px] text-stone-500">
                     Highlight key engineering capabilities or architectural deployment benefits.
                   </p>
                 </div>
@@ -1972,7 +1972,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={handleAddFeature}
-                    className="px-2.5 py-1 bg-[#eceef1] hover:bg-[#c5c6ce] text-[#05162e] rounded text-xs font-bold flex items-center gap-1"
+                    className="px-2.5 py-1 bg-[#faf9f6] hover:bg-[#d6d3d1] text-[#1c1917] rounded text-xs font-bold flex items-center gap-1"
                   >
                     <span className="material-symbols-outlined text-[14px]">add</span>
                     <span>Add Feature</span>
@@ -1980,7 +1980,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => setShowFeaturesSection(false)}
-                    className="px-2 py-1 bg-[#eceef1] text-[#75777e] hover:text-[#ba1a1a] rounded text-[11px] font-bold"
+                    className="px-2 py-1 bg-[#faf9f6] text-stone-500 hover:text-[#842921] rounded text-[11px] font-bold"
                   >
                     Hide Section
                   </button>
@@ -1991,12 +1991,12 @@ export function AddProductModal({
                 {features.map((feat, fIdx) => (
                   <div
                     key={fIdx}
-                    className="bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg p-3 flex flex-col gap-2 relative"
+                    className="bg-[#faf9f6] border border-stone-300 rounded-lg p-3 flex flex-col gap-2 relative"
                   >
                     <button
                       type="button"
                       onClick={() => handleRemoveFeature(fIdx)}
-                      className="absolute top-2 right-2 text-[#ba1a1a] hover:bg-[#ba1a1a]/10 p-0.5 rounded"
+                      className="absolute top-2 right-2 text-[#842921] hover:bg-[#842921]/10 p-0.5 rounded"
                     >
                       <span className="material-symbols-outlined text-[14px]">close</span>
                     </button>
@@ -2006,14 +2006,14 @@ export function AddProductModal({
                       value={feat.title}
                       onChange={(e) => handleFeatureChange(fIdx, 'title', e.target.value)}
                       placeholder="Feature Title (e.g. Dual 48MP AI Optics)"
-                      className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1 text-xs font-bold text-[#05162e] pr-7"
+                      className="bg-white border border-stone-300 rounded px-2.5 py-1 text-xs font-bold text-[#1c1917] pr-7"
                     />
                     <textarea
                       value={feat.description}
                       onChange={(e) => handleFeatureChange(fIdx, 'description', e.target.value)}
                       placeholder="Feature description and room deployment benefits."
                       rows={2}
-                      className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1 text-xs text-[#45474c]"
+                      className="bg-white border border-stone-300 rounded px-2.5 py-1 text-xs text-[#57534e]"
                     />
                   </div>
                 ))}
@@ -2025,15 +2025,15 @@ export function AddProductModal({
           {customSections.map((sec) => (
             <div
               key={sec.id}
-              className="bg-[#f0f4fa] border-2 border-[#005FB7]/40 rounded-lg p-5 flex flex-col gap-4 shadow-sm"
+              className="bg-[#faf9f6] border-2 border-[#8c3f23]/40 rounded-lg p-5 flex flex-col gap-4 shadow-sm"
             >
-              <div className="flex items-center justify-between border-b border-[#005FB7]/20 pb-3">
+              <div className="flex items-center justify-between border-b border-[#8c3f23]/20 pb-3">
                 <div className="flex items-center gap-3 flex-1 max-w-lg">
                   <div className="relative">
                     <select
                       value={sec.icon}
                       onChange={(e) => handleUpdateCustomSectionMeta(sec.id, 'icon', e.target.value)}
-                      className="bg-white border border-[#005FB7] rounded px-2 py-1 text-xs font-mono font-bold text-[#005FB7] appearance-none pr-6 cursor-pointer"
+                      className="bg-white border border-[#1c1917] rounded px-2 py-1 text-xs font-mono font-bold text-[#8c3f23] appearance-none pr-6 cursor-pointer"
                     >
                       <option value="extension">🧩 Custom</option>
                       <option value="bolt">⚡ Thermal/Power</option>
@@ -2050,7 +2050,7 @@ export function AddProductModal({
                     value={sec.title}
                     onChange={(e) => handleUpdateCustomSectionMeta(sec.id, 'title', e.target.value)}
                     placeholder="Enter Custom Section Title..."
-                    className="bg-white border border-[#005FB7] rounded px-3 py-1.5 text-xs font-bold text-[#05162e] flex-1 focus:ring-1 focus:ring-[#005FB7]"
+                    className="bg-white border border-[#1c1917] rounded px-3 py-1.5 text-xs font-bold text-[#1c1917] flex-1 focus:ring-1 focus:ring-[#8c3f23]"
                   />
                 </div>
 
@@ -2058,7 +2058,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => handleAddCustomSectionItem(sec.id)}
-                    className="px-2.5 py-1 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs"
+                    className="px-2.5 py-1 bg-[#1c1917] text-white hover:bg-[#292524] rounded text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs"
                   >
                     <span className="material-symbols-outlined text-[14px]">add</span>
                     <span>Add Parameter</span>
@@ -2067,7 +2067,7 @@ export function AddProductModal({
                   <button
                     type="button"
                     onClick={() => handleRemoveCustomSection(sec.id)}
-                    className="px-2.5 py-1 bg-[#ba1a1a]/10 hover:bg-[#ba1a1a] text-[#ba1a1a] hover:text-white rounded text-xs font-bold border border-[#ba1a1a]/30 transition-colors flex items-center gap-1"
+                    className="px-2.5 py-1 bg-[#842921]/10 hover:bg-[#842921] text-[#842921] hover:text-white rounded text-xs font-bold border border-[#842921]/30 transition-colors flex items-center gap-1"
                   >
                     <span className="material-symbols-outlined text-[14px]">delete</span>
                     <span>Remove Section</span>
@@ -2085,7 +2085,7 @@ export function AddProductModal({
                         handleCustomSectionItemChange(sec.id, iIdx, 'label', e.target.value)
                       }
                       placeholder="Parameter / Key (e.g. Max Heat Output)"
-                      className="w-1/3 bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs font-semibold text-[#05162e]"
+                      className="w-1/3 bg-white border border-stone-300 rounded px-2 py-1 text-xs font-semibold text-[#1c1917]"
                     />
                     <input
                       type="text"
@@ -2094,12 +2094,12 @@ export function AddProductModal({
                         handleCustomSectionItemChange(sec.id, iIdx, 'value', e.target.value)
                       }
                       placeholder="Value (e.g. 1194 BTU/hr)"
-                      className="flex-1 bg-white border border-[#c5c6ce] rounded px-2 py-1 text-xs text-[#191c1e]"
+                      className="flex-1 bg-white border border-stone-300 rounded px-2 py-1 text-xs text-[#1c1917]"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemoveCustomSectionItem(sec.id, iIdx)}
-                      className="text-[#ba1a1a] hover:bg-[#ba1a1a]/10 p-1 rounded"
+                      className="text-[#842921] hover:bg-[#842921]/10 p-1 rounded"
                     >
                       <span className="material-symbols-outlined text-[14px]">close</span>
                     </button>
@@ -2110,34 +2110,34 @@ export function AddProductModal({
           ))}
 
           {/* Section 8: Status & Priority */}
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+          <div className="bg-white border border-stone-300 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="w-4 h-4 text-[#005FB7] rounded focus:ring-0"
+                  className="w-4 h-4 text-[#8c3f23] rounded focus:ring-0"
                 />
-                <span className="text-xs font-bold text-[#05162e]">
+                <span className="text-xs font-bold text-[#1c1917]">
                   ⭐ Mark as Featured Catalog Showcase
                 </span>
               </label>
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-[#05162e]">Lifecycle Status:</label>
+              <label className="text-xs font-bold text-[#1c1917]">Lifecycle Status:</label>
               <div className="relative group">
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
-                  className="appearance-none bg-white border border-[#c5c6ce] hover:border-[#005FB7] focus:border-[#005FB7] rounded-lg pl-2.5 pr-7 py-1 text-xs font-bold text-[#05162e] cursor-pointer shadow-2xs focus:outline-none"
+                  className="appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-[#8c3f23] rounded-lg pl-2.5 pr-7 py-1 text-xs font-bold text-[#1c1917] cursor-pointer shadow-2xs focus:outline-none"
                 >
                   <option value="Active">Active Production</option>
                   <option value="Upcoming">Upcoming / In Evaluation</option>
                   <option value="Discontinued">Discontinued / Legacy</option>
                 </select>
-                <span className="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 text-[16px] text-[#75777e] group-hover:text-[#005FB7] pointer-events-none transition-colors">
+                <span className="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 text-[16px] text-stone-500 group-hover:text-[#8c3f23] pointer-events-none transition-colors">
                   unfold_more
                 </span>
               </div>
@@ -2146,26 +2146,26 @@ export function AddProductModal({
 
           {/* Upload Progress Status Overlay */}
           {loading && uploadStatusText && (
-            <div className="p-3 bg-[#005FB7]/10 border border-[#005FB7]/30 rounded-lg flex items-center gap-3 text-xs font-bold text-[#005FB7]">
+            <div className="p-3 bg-[#8c3f23]/10 border border-[#1c1917]/30 rounded-lg flex items-center gap-3 text-xs font-bold text-[#8c3f23]">
               <span className="material-symbols-outlined animate-spin text-[18px]">sync</span>
               <span>{uploadStatusText}</span>
             </div>
           )}
 
           {/* Footer Actions */}
-          <div className="border-t border-[#c5c6ce] pt-4 flex items-center justify-end gap-3 sticky bottom-0 bg-[#fcfcff] py-2">
+          <div className="border-t border-stone-300 pt-4 flex items-center justify-end gap-3 sticky bottom-0 bg-[#fcfcff] py-2">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 bg-white border border-[#c5c6ce] text-[#45474c] text-xs font-bold rounded-lg hover:bg-[#eceef1] transition-colors"
+              className="px-4 py-2 bg-white border border-stone-300 text-[#57534e] text-xs font-bold rounded-lg hover:bg-[#faf9f6] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 bg-[#005FB7] text-white text-xs font-bold rounded-lg hover:bg-[#05162e] transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50"
+              className="px-5 py-2 bg-[#1c1917] text-white text-xs font-bold rounded-lg hover:bg-[#292524] transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -2186,16 +2186,16 @@ export function AddProductModal({
       {/* Inline Modal: Add New Brand */}
       {showAddBrandModal && (
         <div className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#c5c6ce] rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
+          <div className="bg-white border border-stone-300 rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
             <div className="flex justify-between items-center border-b pb-2">
-              <h3 className="text-xs font-bold text-[#05162e] uppercase font-mono">Create New Manufacturer Brand</h3>
-              <button type="button" onClick={() => setShowAddBrandModal(false)} className="text-[#75777e] hover:text-[#05162e]">
+              <h3 className="text-xs font-bold text-[#1c1917] uppercase font-mono">Create New Manufacturer Brand</h3>
+              <button type="button" onClick={() => setShowAddBrandModal(false)} className="text-stone-500 hover:text-[#1c1917]">
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
             <div className="flex flex-col gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">Brand Name *</label>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">Brand Name *</label>
                 <input
                   type="text"
                   required
@@ -2203,23 +2203,23 @@ export function AddProductModal({
                   onChange={(e) => setNewBrandName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateBrand(e as any); } }}
                   placeholder="e.g. Crestron, Q-SYS, Extron, Shure"
-                  className="w-full border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e] font-bold"
+                  className="w-full border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917] font-bold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">HQ Country</label>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">HQ Country</label>
                 <input
                   type="text"
                   value={newBrandCountry}
                   onChange={(e) => setNewBrandCountry(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateBrand(e as any); } }}
                   placeholder="e.g. United States, Germany, Japan"
-                  className="w-full border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e]"
+                  className="w-full border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onClick={() => setShowAddBrandModal(false)} className="px-3 py-1.5 rounded bg-[#eceef1] text-xs font-bold">Cancel</button>
-                <button type="button" onClick={(e) => handleCreateBrand(e as any)} className="px-4 py-1.5 rounded bg-[#005FB7] text-white text-xs font-bold">Save Brand</button>
+                <button type="button" onClick={() => setShowAddBrandModal(false)} className="px-3 py-1.5 rounded bg-[#faf9f6] text-xs font-bold">Cancel</button>
+                <button type="button" onClick={(e) => handleCreateBrand(e as any)} className="px-4 py-1.5 rounded bg-[#1c1917] text-white text-xs font-bold">Save Brand</button>
               </div>
             </div>
           </div>
@@ -2229,16 +2229,16 @@ export function AddProductModal({
       {/* Inline Modal: Add New Discipline Category */}
       {showAddCategoryModal && (
         <div className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#c5c6ce] rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
+          <div className="bg-white border border-stone-300 rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
             <div className="flex justify-between items-center border-b pb-2">
-              <h3 className="text-xs font-bold text-[#05162e] uppercase font-mono">Create New Discipline Category</h3>
-              <button type="button" onClick={() => setShowAddCategoryModal(false)} className="text-[#75777e] hover:text-[#05162e]">
+              <h3 className="text-xs font-bold text-[#1c1917] uppercase font-mono">Create New Discipline Category</h3>
+              <button type="button" onClick={() => setShowAddCategoryModal(false)} className="text-stone-500 hover:text-[#1c1917]">
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
             <div className="flex flex-col gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">Category Name *</label>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">Category Name *</label>
                 <input
                   type="text"
                   required
@@ -2246,23 +2246,23 @@ export function AddProductModal({
                   onChange={(e) => setNewCategoryName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory(e as any); } }}
                   placeholder="e.g. Unified Communications, DSP Audio"
-                  className="w-full border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e] font-bold"
+                  className="w-full border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917] font-bold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">Icon Symbol Name</label>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">Icon Symbol Name</label>
                 <input
                   type="text"
                   value={newCategoryIcon}
                   onChange={(e) => setNewCategoryIcon(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory(e as any); } }}
                   placeholder="category, videocam, mic, hub, router"
-                  className="w-full border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e] font-mono"
+                  className="w-full border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917] font-mono"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onClick={() => setShowAddCategoryModal(false)} className="px-3 py-1.5 rounded bg-[#eceef1] text-xs font-bold">Cancel</button>
-                <button type="button" onClick={(e) => handleCreateCategory(e as any)} className="px-4 py-1.5 rounded bg-[#005FB7] text-white text-xs font-bold">Save Category</button>
+                <button type="button" onClick={() => setShowAddCategoryModal(false)} className="px-3 py-1.5 rounded bg-[#faf9f6] text-xs font-bold">Cancel</button>
+                <button type="button" onClick={(e) => handleCreateCategory(e as any)} className="px-4 py-1.5 rounded bg-[#1c1917] text-white text-xs font-bold">Save Category</button>
               </div>
             </div>
           </div>
@@ -2272,16 +2272,16 @@ export function AddProductModal({
       {/* Inline Modal: Add New Product Family */}
       {showAddFamilyModal && (
         <div className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#c5c6ce] rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
+          <div className="bg-white border border-stone-300 rounded-xl p-5 w-full max-w-md shadow-2xl flex flex-col gap-4">
             <div className="flex justify-between items-center border-b pb-2">
-              <h3 className="text-xs font-bold text-[#05162e] uppercase font-mono">Create Product Family / Line</h3>
-              <button type="button" onClick={() => setShowAddFamilyModal(false)} className="text-[#75777e] hover:text-[#05162e]">
+              <h3 className="text-xs font-bold text-[#1c1917] uppercase font-mono">Create Product Family / Line</h3>
+              <button type="button" onClick={() => setShowAddFamilyModal(false)} className="text-stone-500 hover:text-[#1c1917]">
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
             <div className="flex flex-col gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#05162e] mb-1">Family / Line Name *</label>
+                <label className="block text-xs font-bold text-[#1c1917] mb-1">Family / Line Name *</label>
                 <input
                   type="text"
                   required
@@ -2289,12 +2289,12 @@ export function AddProductModal({
                   onChange={(e) => setNewFamilyName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateFamily(e as any); } }}
                   placeholder="e.g. Rally Series, Flex Series, Microflex"
-                  className="w-full border border-[#c5c6ce] rounded px-3 py-1.5 text-xs text-[#05162e] font-bold"
+                  className="w-full border border-stone-300 rounded px-3 py-1.5 text-xs text-[#1c1917] font-bold"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onClick={() => setShowAddFamilyModal(false)} className="px-3 py-1.5 rounded bg-[#eceef1] text-xs font-bold">Cancel</button>
-                <button type="button" onClick={(e) => handleCreateFamily(e as any)} className="px-4 py-1.5 rounded bg-[#005FB7] text-white text-xs font-bold">Save Family</button>
+                <button type="button" onClick={() => setShowAddFamilyModal(false)} className="px-3 py-1.5 rounded bg-[#faf9f6] text-xs font-bold">Cancel</button>
+                <button type="button" onClick={(e) => handleCreateFamily(e as any)} className="px-4 py-1.5 rounded bg-[#1c1917] text-white text-xs font-bold">Save Family</button>
               </div>
             </div>
           </div>

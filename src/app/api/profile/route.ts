@@ -1,16 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
-
-function getAdminClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) {
-    throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY in server environment.');
-  }
-  return createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-}
+import {
+  getServiceRoleClient,
+  isAdminUser,
+  requireAuthenticatedUser,
+} from '@/lib/auth/server-auth';
 
 function getInitials(name: string): string {
   if (!name) return 'EE';
@@ -24,6 +17,9 @@ function getInitials(name: string): string {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireAuthenticatedUser();
+  if (auth.errorResponse) return auth.errorResponse;
+
   try {
     const body = await req.json();
     const {
@@ -43,12 +39,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    const supabaseAdmin = getAdminClient();
+    if (auth.user.id !== userId && !isAdminUser(auth.user)) {
+      return NextResponse.json(
+        { error: 'Forbidden: you can only update your own profile' },
+        { status: 403 }
+      );
+    }
 
-    // 1. Update Auth user metadata
+    const cleanFullName = typeof fullName === 'string' ? fullName.trim() : '';
+    if (!cleanFullName) {
+      return NextResponse.json({ error: 'Full name is required' }, { status: 400 });
+    }
+
+    const supabaseAdmin = getServiceRoleClient();
+    const existingMeta = auth.user.id === userId ? auth.user.user_metadata || {} : {};
+
+    // 1. Update Auth user metadata (preserving role & existing metadata fields)
     const userUpdatePayload: any = {
       user_metadata: {
-        full_name: fullName,
+        ...existingMeta,
+        full_name: cleanFullName,
         job_title: jobTitle || '',
         department: department || '',
         phone: phone || '',
@@ -68,67 +78,60 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: authError.message }, { status: 500 });
     }
 
-    // 2. Cascade Name Updates across all relational tables
-    const newInitials = getInitials(fullName);
+    // 2. Cascade Name Updates across relational tables for the verified user
+    const newInitials = getInitials(cleanFullName);
+    const targetEmail = auth.user.id === userId ? auth.user.email || email : email;
     const targetNames = Array.from(
-      new Set([oldName, 'Bharath Reddy', 'Bhargav Reddy'].filter(Boolean).map((n) => n.trim()))
+      new Set([oldName].filter((n): n is string => Boolean(n && typeof n === 'string' && n.trim())).map((n) => n.trim()))
     );
 
-    // 2a. Update comments author_name by author_id OR targetNames
-    if (userId) {
-      await supabaseAdmin
-        .from('comments')
-        .update({ author_name: fullName })
-        .eq('author_id', userId);
-    }
+    // 2a. Update comments author_name by author_id OR previous display name
+    await supabaseAdmin
+      .from('comments')
+      .update({ author_name: cleanFullName })
+      .eq('author_id', userId);
     for (const name of targetNames) {
-      if (name !== fullName.trim()) {
+      if (name !== cleanFullName) {
         await supabaseAdmin
           .from('comments')
-          .update({ author_name: fullName })
+          .update({ author_name: cleanFullName })
           .eq('author_name', name);
       }
     }
 
-    // 2b. Update activity_logs user_name by user_id OR targetNames
-    if (userId) {
-      await supabaseAdmin
-        .from('activity_logs')
-        .update({ user_name: fullName })
-        .eq('user_id', userId);
-    }
+    // 2b. Update activity_logs user_name by user_id OR previous display name
+    await supabaseAdmin
+      .from('activity_logs')
+      .update({ user_name: cleanFullName })
+      .eq('user_id', userId);
     for (const name of targetNames) {
-      if (name !== fullName.trim()) {
+      if (name !== cleanFullName) {
         await supabaseAdmin
           .from('activity_logs')
-          .update({ user_name: fullName })
+          .update({ user_name: cleanFullName })
           .eq('user_name', name);
       }
     }
 
-    // 2c. Update staff_members full_name if email matches or targetNames match
-    if (email) {
+    // 2c. Update staff_members full_name if id/email matches or previous name matches
+    await supabaseAdmin
+      .from('staff_members')
+      .update({ full_name: cleanFullName })
+      .eq('id', userId);
+    if (targetEmail) {
       await supabaseAdmin
         .from('staff_members')
-        .update({ full_name: fullName })
-        .eq('email', email);
-    }
-    for (const name of targetNames) {
-      if (name !== fullName.trim()) {
-        await supabaseAdmin
-          .from('staff_members')
-          .update({ full_name: fullName })
-          .eq('full_name', name);
-      }
+        .update({ full_name: cleanFullName })
+        .eq('email', targetEmail);
     }
 
-    // 2d. Update projects engineer_name & engineer_initials for all targetNames
+    // 2d. Update projects engineer_name & engineer_initials for previous display names
     for (const name of targetNames) {
-      if (name !== fullName.trim()) {
+      if (name !== cleanFullName) {
         await supabaseAdmin
           .from('projects')
           .update({
-            engineer_name: fullName,
+            engineer_name: cleanFullName,
             engineer_initials: newInitials,
           })
           .eq('engineer_name', name);

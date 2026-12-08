@@ -1,38 +1,22 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { getServiceRoleClient, requireAdminUser } from '@/lib/auth/server-auth';
 
-function getAdminClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) {
-    throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY in server environment.');
-  }
-  return createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+export async function POST() {
+  return handleSyncCatalogMedia();
 }
 
-const productFiles = [
-  { file: 'rally_bar___tap_ip.svg', id: 'c0000000-0000-0000-0000-000000000001' },
-  { file: 'rally_bar_mini.svg', id: 'c0000000-0000-0000-0000-000000000002' },
-  { file: 'meetup_2.svg', id: 'c0000000-0000-0000-0000-000000000003' },
-  { file: 'room_bar.svg', id: 'c0000000-0000-0000-0000-000000000004' },
-  { file: 'room_bar_pro.svg', id: 'c0000000-0000-0000-0000-000000000005' },
-  { file: 'smartvision_40.svg', id: 'c0000000-0000-0000-0000-000000000006' },
-  { file: 'uvc86.svg', id: 'c0000000-0000-0000-0000-000000000007' },
-  { file: 'elite_12x_camera.svg', id: 'c0000000-0000-0000-0000-000000000008' },
-  { file: 'elite_20x_camera.svg', id: 'c0000000-0000-0000-0000-000000000009' },
-  { file: 'panacast_50_vbs.svg', id: 'c0000000-0000-0000-0000-000000000010' },
-  { file: 'panacast_50_room_system.svg', id: 'c0000000-0000-0000-0000-000000000011' },
-  { file: 'panacast_55_vbs_bar.svg', id: 'c0000000-0000-0000-0000-000000000012' },
-  { file: 'crestron_flex_r_series_dual_display_system.svg', id: '587313e5-e0a1-48b7-8f4a-e73bbbf5ff08' },
-];
-
 export async function GET() {
+  return handleSyncCatalogMedia();
+}
+
+async function handleSyncCatalogMedia() {
+  const auth = await requireAdminUser();
+  if (auth.errorResponse) return auth.errorResponse;
+
   try {
-    const supabase = getAdminClient();
+    const supabase = getServiceRoleClient();
     const results: any[] = [];
 
     const { data: buckets } = await supabase.storage.listBuckets();
@@ -41,25 +25,60 @@ export async function GET() {
       await supabase.storage.createBucket('product-media', { public: true });
     }
 
-    for (const item of productFiles) {
-      const filePath = path.join(process.cwd(), 'public', 'products', 'real', item.file);
-      if (!fs.existsSync(filePath)) {
-        results.push({ file: item.file, status: 'not_found' });
+    // Dynamically load products from database instead of hardcoded product IDs
+    const { data: products, error: prodErr } = await supabase
+      .from('products')
+      .select('id, slug, model_name');
+
+    if (prodErr) {
+      return NextResponse.json({ error: prodErr.message }, { status: 500 });
+    }
+
+    const mediaDir = path.join(process.cwd(), 'public', 'products', 'real');
+    if (!fs.existsSync(mediaDir)) {
+      return NextResponse.json({
+        success: true,
+        message: 'No local product media directory found; nothing to sync.',
+        results: [],
+      });
+    }
+
+    const availableFiles = fs.readdirSync(mediaDir);
+
+    for (const product of products || []) {
+      const normalizedSlug = (product.slug || '').replace(/-/g, '_');
+      const matchedFile = availableFiles.find((f) => {
+        const base = f.replace(/\.[^.]+$/, '').toLowerCase();
+        return base === normalizedSlug.toLowerCase() || base === (product.slug || '').toLowerCase();
+      });
+
+      if (!matchedFile) {
+        results.push({ id: product.id, model: product.model_name, status: 'skipped_no_local_file' });
         continue;
       }
 
+      const filePath = path.join(mediaDir, matchedFile);
       const fileBuffer = fs.readFileSync(filePath);
-      const storagePath = `products/real/${item.file}`;
+      const storagePath = `products/real/${matchedFile}`;
+      const ext = path.extname(matchedFile).toLowerCase();
+      const contentType =
+        ext === '.svg'
+          ? 'image/svg+xml'
+          : ext === '.webp'
+          ? 'image/webp'
+          : ext === '.jpg' || ext === '.jpeg'
+          ? 'image/jpeg'
+          : 'image/png';
 
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('product-media')
         .upload(storagePath, fileBuffer, {
-          contentType: 'image/svg+xml',
+          contentType,
           upsert: true,
         });
 
       if (uploadError) {
-        results.push({ file: item.file, error: uploadError.message });
+        results.push({ file: matchedFile, error: uploadError.message });
         continue;
       }
 
@@ -67,21 +86,19 @@ export async function GET() {
         data: { publicUrl },
       } = supabase.storage.from('product-media').getPublicUrl(storagePath);
 
-      // Update products table
       const { error: pError } = await supabase
         .from('products')
         .update({ hero_image_url: publicUrl })
-        .eq('id', item.id);
+        .eq('id', product.id);
 
-      // Update product_media table
       const { error: pmError } = await supabase
         .from('product_media')
         .update({ url: publicUrl })
-        .eq('product_id', item.id)
+        .eq('product_id', product.id)
         .eq('is_featured', true);
 
       results.push({
-        file: item.file,
+        file: matchedFile,
         status: 'uploaded',
         publicUrl,
         productUpdated: !pError,
@@ -91,7 +108,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      message: 'All 13 product media uploaded to Supabase Storage and database rows updated.',
+      message: 'Local product media synced dynamically against database products.',
       results,
     });
   } catch (err: any) {

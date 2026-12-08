@@ -1,11 +1,11 @@
 import React from 'react';
-import { ProductCatalogClient } from '@/components/library/ProductCatalogClient';
+import { CategoriesClient } from '@/components/categories/CategoriesClient';
 
 export const metadata = {
-  title: 'Engineering Categories & Disciplines | Velocis EKMS',
-  description: 'Enterprise discipline categories, hardware portfolios, and technical specifications.',
+  title: 'Engineering Disciplines | Velocis EKMS',
+  description: 'Enterprise discipline categories, practice areas, and project coverage.',
 };
 
 export default function CategoriesPage() {
-  return <ProductCatalogClient />;
+  return <CategoriesClient />;
 }

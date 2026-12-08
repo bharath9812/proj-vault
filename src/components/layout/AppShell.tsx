@@ -23,8 +23,8 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
     <>
       <Sidebar />
       <div
-        className={`flex-1 transition-all duration-300 ease-in-out flex flex-col min-w-0 h-screen overflow-hidden ${
-          isCollapsed ? 'ml-[64px]' : 'ml-[260px]'
+        className={`flex-1 transition-all duration-200 ease-out flex flex-col min-w-0 h-screen overflow-hidden ${
+          isCollapsed ? 'lg:ml-[64px]' : 'lg:ml-[252px]'
         }`}
       >
         {children}

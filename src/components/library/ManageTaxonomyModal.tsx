@@ -248,71 +248,67 @@ export function ManageTaxonomyModal({
   );
 
   return (
-    <div className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white border border-[#c5c6ce] rounded-xl shadow-2xl w-full max-w-3xl h-[80vh] flex flex-col overflow-hidden select-none">
+    <div className="fixed inset-0 z-60 bg-stone-950/60 flex items-center justify-center p-4">
+      <div className="bg-white border border-stone-200 rounded-xl shadow-2xl w-full max-w-3xl h-[80vh] flex flex-col overflow-hidden select-none">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#c5c6ce] flex items-center justify-between bg-[#f7f9fc]">
+        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-[22px] text-[#005FB7]">tune</span>
+            <span className="material-symbols-outlined text-[22px] text-[#c2410c]">tune</span>
             <div>
-              <h2 className="text-sm font-bold text-[#05162e] uppercase font-mono">
+              <h2 className="text-sm font-bold text-[#1c1917] uppercase font-mono">
                 Manage Hardware Taxonomy & Custom Options
               </h2>
-              <p className="text-xs text-[#75777e]">
+              <p className="text-xs text-[#78716c]">
                 Edit or delete manufacturer brands, discipline categories, product lines, and custom sizing parameters.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg border border-[#c5c6ce] hover:bg-[#eceef1] text-[#45474c] flex items-center justify-center"
+            className="w-8 h-8 rounded-lg border border-[#d6d3d1] hover:bg-[#f5f5f4] text-[#57534e] flex items-center justify-center"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-[#c5c6ce] bg-[#f2f4f7] px-4">
+        <div className="flex border-b border-[#d6d3d1] bg-[#f5f5f4] px-4">
           <button
             onClick={() => setActiveTab('brands')}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === 'brands'
-                ? 'border-[#005FB7] text-[#005FB7] bg-white'
-                : 'border-transparent text-[#45474c] hover:text-[#05162e]'
-            }`}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${activeTab === 'brands'
+              ? 'border-[#c2410c] text-[#c2410c] bg-white'
+              : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
+              }`}
           >
             <span>Brands ({brands.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('categories')}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === 'categories'
-                ? 'border-[#005FB7] text-[#005FB7] bg-white'
-                : 'border-transparent text-[#45474c] hover:text-[#05162e]'
-            }`}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${activeTab === 'categories'
+              ? 'border-[#c2410c] text-[#c2410c] bg-white'
+              : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
+              }`}
           >
             <span>Categories ({categories.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('families')}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === 'families'
-                ? 'border-[#005FB7] text-[#005FB7] bg-white'
-                : 'border-transparent text-[#45474c] hover:text-[#05162e]'
-            }`}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${activeTab === 'families'
+              ? 'border-[#c2410c] text-[#c2410c] bg-white'
+              : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
+              }`}
           >
             <span>Product Families ({families.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('sizing')}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === 'sizing'
-                ? 'border-[#005FB7] text-[#005FB7] bg-white'
-                : 'border-transparent text-[#45474c] hover:text-[#05162e]'
-            }`}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${activeTab === 'sizing'
+              ? 'border-[#c2410c] text-[#c2410c] bg-white'
+              : 'border-transparent text-[#57534e] hover:text-[#1c1917]'
+              }`}
           >
             <span>Active Room & Capacity Values</span>
           </button>
@@ -338,7 +334,7 @@ export function ManageTaxonomyModal({
                 return (
                   <div
                     key={b.id}
-                    className="p-3 bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
+                    className="p-3 bg-[#fafaf9] border border-[#d6d3d1] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
                   >
                     {isEditing ? (
                       <div className="flex items-center gap-2 flex-1">
@@ -347,25 +343,25 @@ export function ManageTaxonomyModal({
                           value={editBrandName}
                           onChange={(e) => setEditBrandName(e.target.value)}
                           placeholder="Brand Name"
-                          className="px-2.5 py-1 text-xs font-bold border border-[#005FB7] rounded bg-white"
+                          className="px-2.5 py-1 text-xs font-bold border border-[#c2410c] rounded bg-white"
                         />
                         <input
                           type="text"
                           value={editBrandCountry}
                           onChange={(e) => setEditBrandCountry(e.target.value)}
                           placeholder="Country"
-                          className="px-2.5 py-1 text-xs border border-[#c5c6ce] rounded bg-white w-32"
+                          className="px-2.5 py-1 text-xs border border-[#d6d3d1] rounded bg-white w-32"
                         />
                         <button
                           onClick={() => handleUpdateBrand(b.id)}
                           disabled={loading}
-                          className="px-3 py-1 bg-[#005FB7] text-white text-xs font-bold rounded"
+                          className="px-3 py-1 bg-[#c2410c] text-white text-xs font-bold rounded"
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingBrandId(null)}
-                          className="px-2 py-1 bg-[#eceef1] text-xs font-bold rounded"
+                          className="px-2 py-1 bg-[#f5f5f4] text-xs font-bold rounded"
                         >
                           Cancel
                         </button>
@@ -373,12 +369,12 @@ export function ManageTaxonomyModal({
                     ) : (
                       <>
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded bg-[#05162e] text-white flex items-center justify-center font-bold text-xs font-mono">
+                          <div className="w-8 h-8 rounded bg-[#1c1917] text-white flex items-center justify-center font-bold text-xs font-mono">
                             {b.name.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-[#05162e]">{b.name}</h4>
-                            <span className="text-[11px] font-mono text-[#75777e]">
+                            <h4 className="text-xs font-bold text-[#1c1917]">{b.name}</h4>
+                            <span className="text-[11px] font-mono text-[#78716c]">
                               {b.country || 'Global'} • {count} Products Active
                             </span>
                           </div>
@@ -391,7 +387,7 @@ export function ManageTaxonomyModal({
                               setEditBrandName(b.name);
                               setEditBrandCountry(b.country || '');
                             }}
-                            className="px-2.5 py-1 bg-white border border-[#c5c6ce] hover:border-[#005FB7] text-xs font-semibold rounded text-[#05162e]"
+                            className="px-2.5 py-1 bg-white border border-[#d6d3d1] hover:border-stone-400 text-xs font-semibold rounded text-[#1c1917]"
                           >
                             Edit
                           </button>
@@ -421,7 +417,7 @@ export function ManageTaxonomyModal({
                 return (
                   <div
                     key={c.id}
-                    className="p-3 bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
+                    className="p-3 bg-[#fafaf9] border border-[#d6d3d1] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
                   >
                     {isEditing ? (
                       <div className="flex items-center gap-2 flex-1">
@@ -429,25 +425,25 @@ export function ManageTaxonomyModal({
                           type="text"
                           value={editCatName}
                           onChange={(e) => setEditCatName(e.target.value)}
-                          className="px-2.5 py-1 text-xs font-bold border border-[#005FB7] rounded bg-white flex-1"
+                          className="px-2.5 py-1 text-xs font-bold border border-[#c2410c] rounded bg-white flex-1"
                         />
                         <input
                           type="text"
                           value={editCatIcon}
                           onChange={(e) => setEditCatIcon(e.target.value)}
                           placeholder="Icon"
-                          className="px-2.5 py-1 text-xs font-mono border border-[#c5c6ce] rounded bg-white w-28"
+                          className="px-2.5 py-1 text-xs font-mono border border-[#d6d3d1] rounded bg-white w-28"
                         />
                         <button
                           onClick={() => handleUpdateCategory(c.id)}
                           disabled={loading}
-                          className="px-3 py-1 bg-[#005FB7] text-white text-xs font-bold rounded"
+                          className="px-3 py-1 bg-[#c2410c] text-white text-xs font-bold rounded"
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingCatId(null)}
-                          className="px-2 py-1 bg-[#eceef1] text-xs font-bold rounded"
+                          className="px-2 py-1 bg-[#f5f5f4] text-xs font-bold rounded"
                         >
                           Cancel
                         </button>
@@ -455,12 +451,12 @@ export function ManageTaxonomyModal({
                     ) : (
                       <>
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded bg-[#1b2b44] text-white flex items-center justify-center">
+                          <div className="w-8 h-8 rounded bg-[#292524] text-white flex items-center justify-center">
                             <span className="material-symbols-outlined text-[18px]">{c.icon || 'category'}</span>
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-[#05162e]">{c.name}</h4>
-                            <span className="text-[11px] font-mono text-[#75777e]">
+                            <h4 className="text-xs font-bold text-[#1c1917]">{c.name}</h4>
+                            <span className="text-[11px] font-mono text-[#78716c]">
                               Slug: {c.slug} • {count} Products
                             </span>
                           </div>
@@ -473,7 +469,7 @@ export function ManageTaxonomyModal({
                               setEditCatName(c.name);
                               setEditCatIcon(c.icon || 'category');
                             }}
-                            className="px-2.5 py-1 bg-white border border-[#c5c6ce] hover:border-[#005FB7] text-xs font-semibold rounded text-[#05162e]"
+                            className="px-2.5 py-1 bg-white border border-[#d6d3d1] hover:border-stone-400 text-xs font-semibold rounded text-[#1c1917]"
                           >
                             Edit
                           </button>
@@ -504,7 +500,7 @@ export function ManageTaxonomyModal({
                 return (
                   <div
                     key={f.id}
-                    className="p-3 bg-[#f7f9fc] border border-[#c5c6ce] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
+                    className="p-3 bg-[#fafaf9] border border-[#d6d3d1] rounded-lg flex items-center justify-between gap-3 shadow-2xs"
                   >
                     {isEditing ? (
                       <div className="flex items-center gap-2 flex-1">
@@ -512,18 +508,18 @@ export function ManageTaxonomyModal({
                           type="text"
                           value={editFamName}
                           onChange={(e) => setEditFamName(e.target.value)}
-                          className="px-2.5 py-1 text-xs font-bold border border-[#005FB7] rounded bg-white flex-1"
+                          className="px-2.5 py-1 text-xs font-bold border border-[#c2410c] rounded bg-white flex-1"
                         />
                         <button
                           onClick={() => handleUpdateFamily(f.id)}
                           disabled={loading}
-                          className="px-3 py-1 bg-[#005FB7] text-white text-xs font-bold rounded"
+                          className="px-3 py-1 bg-[#c2410c] text-white text-xs font-bold rounded"
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingFamId(null)}
-                          className="px-2 py-1 bg-[#eceef1] text-xs font-bold rounded"
+                          className="px-2 py-1 bg-[#f5f5f4] text-xs font-bold rounded"
                         >
                           Cancel
                         </button>
@@ -531,8 +527,8 @@ export function ManageTaxonomyModal({
                     ) : (
                       <>
                         <div>
-                          <h4 className="text-xs font-bold text-[#05162e]">{f.name}</h4>
-                          <span className="text-[11px] font-mono text-[#75777e]">
+                          <h4 className="text-xs font-bold text-[#1c1917]">{f.name}</h4>
+                          <span className="text-[11px] font-mono text-[#78716c]">
                             Brand: {parentBrand?.name || 'Global'} • {count} Models Linked
                           </span>
                         </div>
@@ -543,7 +539,7 @@ export function ManageTaxonomyModal({
                               setEditingFamId(f.id);
                               setEditFamName(f.name);
                             }}
-                            className="px-2.5 py-1 bg-white border border-[#c5c6ce] hover:border-[#005FB7] text-xs font-semibold rounded text-[#05162e]"
+                            className="px-2.5 py-1 bg-white border border-[#d6d3d1] hover:border-stone-400 text-xs font-semibold rounded text-[#1c1917]"
                           >
                             Edit
                           </button>
@@ -567,7 +563,7 @@ export function ManageTaxonomyModal({
           {activeTab === 'sizing' && (
             <div className="flex flex-col gap-5">
               <div>
-                <h4 className="text-xs font-bold text-[#05162e] uppercase font-mono mb-2">
+                <h4 className="text-xs font-bold text-[#1c1917] uppercase font-mono mb-2">
                   Active Seating Capacities in Database ({uniqueSeatingCaps.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -578,7 +574,7 @@ export function ManageTaxonomyModal({
                     return (
                       <span
                         key={cap}
-                        className="px-2.5 py-1 bg-[#d4e3ff] text-[#041c36] rounded text-xs font-semibold font-mono flex items-center gap-1.5"
+                        className="px-2.5 py-1 bg-[#f5f5f4] text-[#041c36] rounded text-xs font-semibold font-mono flex items-center gap-1.5"
                       >
                         <span>{cap}</span>
                         {customOpt && (
@@ -597,8 +593,8 @@ export function ManageTaxonomyModal({
                 </div>
               </div>
 
-              <div className="border-t border-[#c5c6ce] pt-4">
-                <h4 className="text-xs font-bold text-[#05162e] uppercase font-mono mb-2">
+              <div className="border-t border-[#d6d3d1] pt-4">
+                <h4 className="text-xs font-bold text-[#1c1917] uppercase font-mono mb-2">
                   Active Room Dimensions in Database ({uniqueRoomSizes.length})
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -632,10 +628,10 @@ export function ManageTaxonomyModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#c5c6ce] bg-[#f7f9fc] flex justify-end">
+        <div className="px-5 py-3 border-t border-[#d6d3d1] bg-[#fafaf9] flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#005FB7] text-white text-xs font-bold rounded hover:bg-[#05162e] transition-colors"
+            className="px-4 py-1.5 bg-[#c2410c] text-white text-xs font-bold rounded hover:bg-[#1c1917] transition-colors"
           >
             Done & Close
           </button>

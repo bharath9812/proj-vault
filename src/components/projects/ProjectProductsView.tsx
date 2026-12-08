@@ -4,6 +4,10 @@ import React, { useState, useMemo } from 'react';
 import { Product } from '@/types/catalog';
 import { ProjectProduct } from '@/types/project-products';
 import { ProductDetailsModal } from '@/components/library/ProductDetailsModal';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface ProjectProductsViewProps {
   projectId: string;
@@ -22,7 +26,6 @@ interface ProjectProductsViewProps {
 }
 
 export function ProjectProductsView({
-  projectId,
   projectCode,
   projectName,
   projectProducts,
@@ -37,12 +40,10 @@ export function ProjectProductsView({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
 
-  // Edit Inline Role/Location State
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editRole, setEditRole] = useState('');
   const [editLocation, setEditLocation] = useState('');
 
-  // Extract Categories
   const availableCategories = useMemo(() => {
     const map = new Map<string, string>();
     projectProducts.forEach((pp) => {
@@ -53,19 +54,16 @@ export function ProjectProductsView({
     return Array.from(map.entries());
   }, [projectProducts]);
 
-  // Filtered Equipment List
   const filteredList = useMemo(() => {
     const q = searchFilter.toLowerCase().trim();
     return projectProducts.filter((pp) => {
       const p = pp.product;
       if (!p) return true;
 
-      // Category filter
       if (selectedCategory !== 'all' && p.category?.slug !== selectedCategory) {
         return false;
       }
 
-      // Keyword search
       if (q) {
         const matchName = p.model_name?.toLowerCase().includes(q);
         const matchBrand = p.brand?.name?.toLowerCase().includes(q);
@@ -83,7 +81,6 @@ export function ProjectProductsView({
     });
   }, [projectProducts, searchFilter, selectedCategory]);
 
-  // Aggregate Metrics
   const totalItems = projectProducts.length;
   const totalUnits = projectProducts.reduce((acc, it) => acc + (it.quantity || 1), 0);
   const uniqueBrands = new Set(
@@ -103,10 +100,13 @@ export function ProjectProductsView({
 
   const handleExportCsv = () => {
     if (projectProducts.length === 0) return;
-    let csv = 'SNo,Make/Brand,Model Name,SKU / Part Number,Category,System Role,Location Tag,Quantity\n';
+    let csv =
+      'SNo,Make/Brand,Model Name,SKU / Part Number,Category,System Role,Location Tag,Quantity\n';
     projectProducts.forEach((pp, idx) => {
       const p = pp.product;
-      csv += `"${idx + 1}","${p?.brand?.name || ''}","${p?.model_name || ''}","${p?.sku_part_number || ''}","${p?.category?.name || ''}","${pp.system_role || ''}","${pp.location_tag || ''}","${pp.quantity || 1}"\n`;
+      csv += `"${idx + 1}","${p?.brand?.name || ''}","${p?.model_name || ''}","${p?.sku_part_number || ''
+        }","${p?.category?.name || ''}","${pp.system_role || ''}","${pp.location_tag || ''
+        }","${pp.quantity || 1}"\n`;
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -119,406 +119,400 @@ export function ProjectProductsView({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f7f9fc]">
-      {/* 1. Top KPI Summary Metrics Bar */}
-      <div className="bg-white border-b border-[#c5c6ce] px-6 py-3 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#f3f2ee]">
+      <div className="p-4 sm:p-5 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
+        {/* 1. Equipment KPI Summary Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#75777e] block">
-                Total Hardware Models
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 block">
+                Hardware Models
               </span>
-              <span className="text-base font-bold text-[#05162e] font-mono">{totalItems}</span>
-            </div>
-            <div className="w-px h-6 bg-[#c5c6ce]"></div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#75777e] block">
-                Total Installed Units
+              <span className="text-xl font-semibold text-stone-900 font-mono tabular-nums mt-0.5 block">
+                {totalItems}
               </span>
-              <span className="text-base font-bold text-[#005FB7] font-mono">{totalUnits}</span>
             </div>
-            <div className="w-px h-6 bg-[#c5c6ce]"></div>
+            <div className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">devices_other</span>
+            </div>
+          </div>
+
+          <div className="bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#75777e] block">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 block">
+                Installed Units
+              </span>
+              <span className="text-xl font-semibold text-stone-900 font-mono tabular-nums mt-0.5 block">
+                {totalUnits}
+              </span>
+            </div>
+            <div className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+            </div>
+          </div>
+
+          <div className="bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 block">
                 OEM Brands
               </span>
-              <span className="text-base font-bold text-[#05162e] font-mono">{uniqueBrands}</span>
+              <span className="text-xl font-semibold text-stone-900 font-mono tabular-nums mt-0.5 block">
+                {uniqueBrands}
+              </span>
+            </div>
+            <div className="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">verified</span>
             </div>
           </div>
 
-          {/* Action Toolbar */}
-          <div className="flex items-center gap-2">
-            <button
+          <div className="bg-white border border-stone-200 rounded-lg p-3.5 shadow-xs flex items-center justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              icon="table_view"
               onClick={handleExportCsv}
               disabled={totalItems === 0}
-              className="px-2.5 py-1.5 bg-[#eceef1] hover:bg-[#d8dadd] text-[#05162e] rounded text-xs font-bold transition-colors flex items-center gap-1 border border-[#c5c6ce] disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
-              title="Export Hardware BOQ Schedule to CSV"
+              title="Export Hardware Schedule to CSV"
             >
-              <span className="material-symbols-outlined text-[15px]">table_view</span>
-              <span>Export CSV</span>
-            </button>
-
-            {!isReadOnly && (
-              <button
-                onClick={onOpenAttachModal}
-                className="px-3 py-1.5 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
-              >
-                <span className="material-symbols-outlined text-[16px]">add_link</span>
-                <span>Attach from Library</span>
-              </button>
-            )}
+              Export CSV
+            </Button>
           </div>
         </div>
-      </div>
 
-      {/* 2. Search, Filter & View Controls */}
-      <div className="px-6 py-3.5 bg-[#f2f4f7] border-b border-[#c5c6ce] flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 flex-1 min-w-[280px] max-w-lg">
-          <div className="relative w-full">
-            <span className="material-symbols-outlined absolute left-2.5 top-2 text-[16px] text-[#75777e]">
-              search
-            </span>
-            <input
-              type="text"
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Filter by model, brand, role, location, or spec..."
-              className="w-full pl-8 pr-7 py-1 bg-white border border-[#c5c6ce] focus:border-[#005FB7] rounded text-xs text-[#191c1e] outline-hidden shadow-xs"
-            />
-            {searchFilter && (
-              <button
-                onClick={() => setSearchFilter('')}
-                className="absolute right-2 top-1.5 text-[#75777e] hover:text-[#191c1e]"
+        {/* 2. Search, Filter & View Mode Bar */}
+        <div className="bg-white border border-stone-200 rounded-lg px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-[260px] max-w-xl">
+            <div className="relative flex-1">
+              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-stone-400">
+                search
+              </span>
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder="Filter by model, brand, role, location, or spec..."
+                className="w-full pl-8 pr-7 py-1.5 bg-stone-50 focus:bg-white border border-stone-300 focus:border-[#8c3f23] rounded-md text-xs text-stone-900 outline-hidden transition-colors"
+              />
+              {searchFilter && (
+                <button
+                  type="button"
+                  onClick={() => setSearchFilter('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                >
+                  <span className="material-symbols-outlined text-[14px]">close</span>
+                </button>
+              )}
+            </div>
+
+            {availableCategories.length > 0 && (
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="bg-stone-50 border border-stone-300 rounded-md px-2.5 py-1.5 text-xs text-stone-900 font-medium focus:border-[#8c3f23] outline-hidden shrink-0"
               >
-                <span className="material-symbols-outlined text-[14px]">close</span>
-              </button>
+                <option value="all">All Categories</option>
+                {availableCategories.map(([slug, name]) => (
+                  <option key={slug} value={slug}>
+                    {name}
+                  </option>
+                ))}
+              </select>
             )}
           </div>
 
-          {availableCategories.length > 0 && (
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-white border border-[#c5c6ce] rounded px-2.5 py-1 text-xs text-[#05162e] font-semibold focus:border-[#005FB7] outline-hidden shrink-0"
-            >
-              <option value="all">All Categories</option>
-              {availableCategories.map(([slug, name]) => (
-                <option key={slug} value={slug}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        {/* Mode Toggle: Table vs Cards */}
-        <div className="flex items-center gap-2">
-          <div className="flex bg-[#e6e8eb] p-0.5 rounded text-xs shrink-0">
+          <div className="flex bg-stone-100 border border-stone-200 p-0.5 rounded-md text-xs shrink-0">
             <button
+              type="button"
               onClick={() => setViewMode('table')}
-              className={`p-1 px-2 rounded transition-colors flex items-center gap-1 ${
-                viewMode === 'table'
-                  ? 'bg-white text-[#05162e] font-bold shadow-xs'
-                  : 'text-[#44474d] hover:text-[#05162e]'
-              }`}
-              title="Table View"
+              className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer ${viewMode === 'table'
+                ? 'bg-white text-stone-900 font-semibold shadow-2xs'
+                : 'text-stone-600 hover:text-stone-900'
+                }`}
             >
               <span className="material-symbols-outlined text-[15px]">table_rows</span>
               <span>Table</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('cards')}
-              className={`p-1 px-2 rounded transition-colors flex items-center gap-1 ${
-                viewMode === 'cards'
-                  ? 'bg-white text-[#05162e] font-bold shadow-xs'
-                  : 'text-[#44474d] hover:text-[#05162e]'
-              }`}
-              title="Visual Cards View"
+              className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer ${viewMode === 'cards'
+                ? 'bg-white text-stone-900 font-semibold shadow-2xs'
+                : 'text-stone-600 hover:text-stone-900'
+                }`}
             >
               <span className="material-symbols-outlined text-[15px]">grid_view</span>
               <span>Cards</span>
             </button>
           </div>
         </div>
-      </div>
 
-      {/* 3. Main Equipment List / Table */}
-      <div className="flex-1 p-6 overflow-y-auto">
+        {/* 3. Main Equipment List / Table */}
         {projectProducts.length === 0 ? (
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-12 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
-            <div className="w-14 h-14 rounded-full bg-[#d6e3ff] text-[#001b3c] flex items-center justify-center">
-              <span className="material-symbols-outlined text-[32px] text-[#005FB7]">
-                devices_other
-              </span>
-            </div>
-            <h4 className="text-base font-bold text-[#05162e]">
-              No Hardware Attached to this Project
-            </h4>
-            <p className="text-xs text-[#44474d] max-w-md">
-              Connect products, cameras, switches, and DSP equipment from the verified Enterprise
-              Hardware Library (`/library`) directly into {projectName}.
-            </p>
-            {!isReadOnly && (
-              <button
-                onClick={onOpenAttachModal}
-                className="mt-2 px-4 py-2 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
-              >
-                <span className="material-symbols-outlined text-[16px]">add_link</span>
-                <span>Attach First Hardware Item</span>
-              </button>
-            )}
-          </div>
+          <EmptyState
+            icon="devices_other"
+            title="No Hardware Attached to this Project"
+            description={`Connect certified cameras, AV bars, switches, and DSP equipment from the Engineering Library directly into ${projectName}.`}
+            action={
+              !isReadOnly ? (
+                <Button variant="primary" size="sm" icon="add_link" onClick={onOpenAttachModal}>
+                  Attach First Hardware Item
+                </Button>
+              ) : undefined
+            }
+          />
         ) : filteredList.length === 0 ? (
-          <div className="bg-white border border-[#c5c6ce] rounded-lg p-8 text-center flex flex-col items-center justify-center gap-2">
-            <span className="material-symbols-outlined text-[32px] text-[#75777e]">
-              filter_alt_off
-            </span>
-            <p className="text-xs font-bold text-[#05162e]">No items match your filter criteria.</p>
-            <button
-              onClick={() => {
-                setSearchFilter('');
-                setSelectedCategory('all');
-              }}
-              className="text-xs font-bold text-[#005FB7] hover:underline"
-            >
-              Clear filters
-            </button>
-          </div>
+          <EmptyState
+            icon="filter_alt_off"
+            title="No items match your filter criteria"
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchFilter('');
+                  setSelectedCategory('all');
+                }}
+                className="text-xs font-semibold text-[#8c3f23] hover:underline"
+              >
+                Clear filters
+              </button>
+            }
+          />
         ) : viewMode === 'table' ? (
-          /* HIGH-DENSITY ENTERPRISE TABLE VIEW */
-          <div className="bg-white border border-[#c5c6ce] rounded-lg overflow-x-auto shadow-xs">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-[#f2f4f7] border-b border-[#c5c6ce] text-[#05162e] font-bold">
-                  <th className="p-3 w-12 text-center">#</th>
-                  <th className="p-3 min-w-[220px]">Hardware Model</th>
-                  <th className="p-3 w-32">Category</th>
-                  <th className="p-3 min-w-[160px]">System Role</th>
-                  <th className="p-3 w-36">Location Tag</th>
-                  <th className="p-3 w-28 text-center">Quantity</th>
-                  <th className="p-3 w-36 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#e6e8eb]">
-                {filteredList.map((pp, idx) => {
-                  const p = pp.product;
-                  const isEditing = editingId === pp.id;
+          <Card>
+            <CardHeader
+              icon="table_chart"
+              title={`Equipment Schedule (${filteredList.length} Line Items)`}
+              subtitle="Click any model name or thumbnail to inspect full specifications and attachments"
+            />
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-stone-50 border-b border-stone-200 text-stone-600 text-[11px] font-semibold uppercase tracking-wider">
+                    <th className="py-2.5 px-3 w-12 text-center">#</th>
+                    <th className="py-2.5 px-3 min-w-[240px]">Hardware Model</th>
+                    <th className="py-2.5 px-3 w-36">Category</th>
+                    <th className="py-2.5 px-3 min-w-[160px]">System Role</th>
+                    <th className="py-2.5 px-3 w-36">Location Tag</th>
+                    <th className="py-2.5 px-3 w-28 text-center">Qty</th>
+                    <th className="py-2.5 px-3 w-32 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-200/80 text-[13px] text-stone-700">
+                  {filteredList.map((pp, idx) => {
+                    const p = pp.product;
+                    const isEditing = editingId === pp.id;
 
-                  return (
-                    <tr
-                      key={pp.id}
-                      className="hover:bg-[#f7f9fc] transition-colors group text-[#191c1e]"
-                    >
-                      {/* SNo */}
-                      <td className="p-3 text-center font-mono text-[#75777e]">{idx + 1}</td>
+                    return (
+                      <tr key={pp.id} className="hover:bg-stone-50 transition-colors">
+                        <td className="py-3 px-3 text-center font-mono text-xs text-stone-400 tabular-nums">
+                          {idx + 1}
+                        </td>
 
-                      {/* Product Model & Thumbnail */}
-                      <td className="p-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            onClick={() => p && setSelectedProductForModal(p)}
-                            className="w-10 h-10 rounded bg-[#f2f4f7] border border-[#e6e8eb] shrink-0 overflow-hidden flex items-center justify-center p-0.5 cursor-pointer hover:border-[#005FB7]"
-                            title="Click to view full specifications"
-                          >
-                            {p?.hero_image_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={p.hero_image_url}
-                                alt={p.model_name}
-                                className="w-full h-full object-contain"
-                              />
-                            ) : (
-                              <span className="material-symbols-outlined text-[18px] text-[#75777e]">
-                                devices
-                              </span>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#005FB7] font-mono">
-                                {p?.brand?.name || 'OEM'}
-                              </span>
-                              {p?.sku_part_number && (
-                                <span className="text-[10px] font-mono text-[#75777e]">
-                                  • SKU: {p.sku_part_number}
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              onClick={() => p && setSelectedProductForModal(p)}
+                              className="w-11 h-11 rounded-md bg-white border border-stone-200 shrink-0 overflow-hidden flex items-center justify-center p-1 cursor-pointer hover:border-stone-400 transition-colors"
+                              title="Inspect full specifications"
+                            >
+                              {p?.hero_image_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={p.hero_image_url}
+                                  alt={p.model_name}
+                                  className="w-full h-full object-contain"
+                                />
+                              ) : (
+                                <span className="material-symbols-outlined text-[18px] text-stone-400">
+                                  devices
                                 </span>
                               )}
                             </div>
-                            <h5
-                              onClick={() => p && setSelectedProductForModal(p)}
-                              className="font-bold text-[#05162e] truncate cursor-pointer hover:text-[#005FB7] transition-colors"
-                            >
-                              {p?.model_name || 'Hardware Model'}
-                            </h5>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8c3f23] font-mono">
+                                  {p?.brand?.name || 'OEM'}
+                                </span>
+                                {p?.sku_part_number && (
+                                  <span className="text-[10px] font-mono text-stone-500">
+                                    • {p.sku_part_number}
+                                  </span>
+                                )}
+                              </div>
+                              <h5
+                                onClick={() => p && setSelectedProductForModal(p)}
+                                className="font-semibold text-stone-900 truncate cursor-pointer hover:text-[#8c3f23] transition-colors text-[13px]"
+                              >
+                                {p?.model_name || 'Hardware Model'}
+                              </h5>
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Category */}
-                      <td className="p-3 text-[#44474d] font-medium">
-                        {p?.category?.name || 'Hardware'}
-                      </td>
+                        <td className="py-3 px-3 text-xs text-stone-600">
+                          {p?.category?.name || 'Hardware'}
+                        </td>
 
-                      {/* System Role */}
-                      <td className="p-3">
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={editRole}
-                            onChange={(e) => setEditRole(e.target.value)}
-                            placeholder="e.g. Core Switch"
-                            className="w-full px-2 py-1 bg-white border border-[#005FB7] rounded text-xs text-[#05162e] outline-hidden font-medium"
-                          />
-                        ) : (
-                          <span className="text-[#05162e] font-semibold block truncate">
-                            {pp.system_role || '—'}
-                          </span>
-                        )}
-                      </td>
+                        <td className="py-3 px-3">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              value={editRole}
+                              onChange={(e) => setEditRole(e.target.value)}
+                              placeholder="e.g. Core Switch"
+                              className="w-full px-2 py-1 bg-white border border-[#8c3f23] rounded text-xs text-stone-900 outline-hidden"
+                            />
+                          ) : (
+                            <span className="text-xs font-medium text-stone-800 block truncate">
+                              {pp.system_role || '—'}
+                            </span>
+                          )}
+                        </td>
 
-                      {/* Location Tag */}
-                      <td className="p-3">
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={editLocation}
-                            onChange={(e) => setEditLocation(e.target.value)}
-                            placeholder="e.g. Rack A - 04U"
-                            className="w-full px-2 py-1 bg-white border border-[#005FB7] rounded text-xs text-[#05162e] outline-hidden font-mono"
-                          />
-                        ) : (
-                          <span className="font-mono text-[#44474d] bg-[#f2f4f7] px-1.5 py-0.5 rounded border border-[#e0e3e6] text-[11px] truncate block max-w-[130px]">
-                            {pp.location_tag || 'Unassigned'}
-                          </span>
-                        )}
-                      </td>
+                        <td className="py-3 px-3">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              value={editLocation}
+                              onChange={(e) => setEditLocation(e.target.value)}
+                              placeholder="e.g. Rack A - 04U"
+                              className="w-full px-2 py-1 bg-white border border-[#8c3f23] rounded text-xs text-stone-900 outline-hidden font-mono"
+                            />
+                          ) : (
+                            <Badge variant="neutral" mono>
+                              {pp.location_tag || 'Unassigned'}
+                            </Badge>
+                          )}
+                        </td>
 
-                      {/* Quantity Stepper */}
-                      <td className="p-3 text-center">
-                        {!isReadOnly ? (
-                          <div className="inline-flex items-center border border-[#c5c6ce] bg-white rounded overflow-hidden shadow-2xs">
-                            <button
-                              onClick={() => onUpdateQuantity(pp.id, Math.max(1, pp.quantity - 1))}
-                              className="px-2 py-0.5 bg-[#f2f4f7] hover:bg-[#e0e3e6] text-[11px] font-bold text-[#05162e] transition-colors"
-                              title="Decrease quantity"
-                            >
-                              -
-                            </button>
-                            <span className="px-2.5 font-mono text-xs font-bold text-[#05162e]">
+                        <td className="py-3 px-3 text-center">
+                          {!isReadOnly ? (
+                            <div className="inline-flex items-center border border-stone-300 bg-white rounded-md overflow-hidden shadow-2xs">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onUpdateQuantity(pp.id, Math.max(1, pp.quantity - 1))
+                                }
+                                className="px-2 py-0.5 bg-stone-50 hover:bg-stone-200 text-xs font-semibold text-stone-800 transition-colors"
+                              >
+                                -
+                              </button>
+                              <span className="px-2.5 font-mono text-xs font-semibold text-stone-900 tabular-nums">
+                                {pp.quantity || 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateQuantity(pp.id, (pp.quantity || 1) + 1)}
+                                className="px-2 py-0.5 bg-stone-50 hover:bg-stone-200 text-xs font-semibold text-stone-800 transition-colors"
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="font-mono font-semibold text-xs text-stone-900 tabular-nums">
                               {pp.quantity || 1}
                             </span>
-                            <button
-                              onClick={() => onUpdateQuantity(pp.id, (pp.quantity || 1) + 1)}
-                              className="px-2 py-0.5 bg-[#f2f4f7] hover:bg-[#e0e3e6] text-[11px] font-bold text-[#05162e] transition-colors"
-                              title="Increase quantity"
-                            >
-                              +
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="font-mono font-bold text-xs text-[#05162e]">
-                            {pp.quantity || 1}
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="p-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {isEditing ? (
-                            <>
-                              <button
-                                onClick={() => handleSaveEdit(pp.id)}
-                                className="px-2 py-1 bg-[#005FB7] text-white hover:bg-[#05162e] rounded text-[11px] font-bold transition-colors"
-                              >
-                                Save
-                              </button>
-                              <button
-                                onClick={() => setEditingId(null)}
-                                className="px-2 py-1 bg-[#eceef1] text-[#44474d] rounded text-[11px] font-semibold hover:bg-[#e0e3e6]"
-                              >
-                                Cancel
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                onClick={() => p && setSelectedProductForModal(p)}
-                                className="p-1 hover:bg-[#d6e3ff] text-[#005FB7] rounded transition-colors"
-                                title="View Specifications"
-                              >
-                                <span className="material-symbols-outlined text-[16px]">
-                                  visibility
-                                </span>
-                              </button>
-
-                              {!isReadOnly && (
-                                <>
-                                  <button
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleStartEdit(pp);
-                                    }}
-                                    className="p-1 hover:bg-[#eceef1] text-[#44474d] rounded transition-colors"
-                                    title="Edit System Role & Location"
-                                  >
-                                    <span className="material-symbols-outlined text-[16px]">
-                                      edit
-                                    </span>
-                                  </button>
-                                  <button
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      onRemoveProduct(pp.id, p?.model_name || 'Hardware');
-                                    }}
-                                    className="p-1 hover:bg-[#ffdad6] text-[#ba1a1a] rounded transition-colors"
-                                    title="Remove from Project"
-                                  >
-                                    <span className="material-symbols-outlined text-[16px]">
-                                      link_off
-                                    </span>
-                                  </button>
-                                </>
-                              )}
-                            </>
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+
+                        <td className="py-3 px-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            {isEditing ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveEdit(pp.id)}
+                                  className="px-2.5 py-1 bg-[#8c3f23] text-white hover:bg-[#71311a] rounded text-[11px] font-semibold transition-colors"
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingId(null)}
+                                  className="px-2 py-1 bg-stone-100 text-stone-700 rounded text-[11px] font-medium hover:bg-stone-200"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => p && setSelectedProductForModal(p)}
+                                  className="p-1.5 hover:bg-stone-100 text-stone-600 hover:text-[#8c3f23] rounded-md transition-colors"
+                                  title="View Specifications"
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">
+                                    visibility
+                                  </span>
+                                </button>
+
+                                {!isReadOnly && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleStartEdit(pp);
+                                      }}
+                                      className="p-1.5 hover:bg-stone-100 text-stone-600 rounded-md transition-colors"
+                                      title="Edit Role & Location"
+                                    >
+                                      <span className="material-symbols-outlined text-[16px]">
+                                        edit
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        onRemoveProduct(pp.id, p?.model_name || 'Hardware');
+                                      }}
+                                      className="p-1.5 hover:bg-rose-50 text-stone-400 hover:text-rose-600 rounded-md transition-colors"
+                                      title="Remove from Project"
+                                    >
+                                      <span className="material-symbols-outlined text-[16px]">
+                                        link_off
+                                      </span>
+                                    </button>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         ) : (
-          /* VISUAL CARDS GRID VIEW */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredList.map((pp) => {
               const p = pp.product;
-
               return (
-                <div
+                <Card
                   key={pp.id}
-                  className="bg-white border border-[#c5c6ce] hover:border-[#005FB7] rounded-lg p-4 flex flex-col justify-between transition-all shadow-xs hover:shadow-md"
+                  className="flex flex-col justify-between hover:border-stone-400 transition-colors"
                 >
-                  <div>
-                    {/* Top Badge & Sku */}
-                    <div className="flex items-center justify-between gap-1 mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#005FB7] font-mono">
+                  <div className="p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8c3f23] font-mono truncate">
                         {p?.brand?.name || 'Hardware'} • {p?.category?.name || 'System'}
                       </span>
-                      <span className="text-[10px] font-mono font-bold bg-[#d6e3ff] text-[#001b3c] px-2 py-0.5 rounded">
+                      <Badge variant="brand" mono>
                         Qty: {pp.quantity || 1}
-                      </span>
+                      </Badge>
                     </div>
 
-                    {/* Image & Title */}
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex items-center gap-3">
                       <div
                         onClick={() => p && setSelectedProductForModal(p)}
-                        className="w-14 h-14 rounded bg-[#f2f4f7] border border-[#e6e8eb] shrink-0 overflow-hidden flex items-center justify-center p-1 cursor-pointer hover:border-[#005FB7]"
+                        className="w-14 h-14 rounded-md bg-white border border-stone-200 shrink-0 overflow-hidden flex items-center justify-center p-1 cursor-pointer hover:border-stone-400"
                       >
                         {p?.hero_image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -528,7 +522,7 @@ export function ProjectProductsView({
                             className="w-full h-full object-contain"
                           />
                         ) : (
-                          <span className="material-symbols-outlined text-[24px] text-[#75777e]">
+                          <span className="material-symbols-outlined text-[24px] text-stone-400">
                             devices
                           </span>
                         )}
@@ -536,67 +530,66 @@ export function ProjectProductsView({
                       <div className="min-w-0 flex-1">
                         <h4
                           onClick={() => p && setSelectedProductForModal(p)}
-                          className="font-bold text-xs text-[#05162e] truncate cursor-pointer hover:text-[#005FB7]"
+                          className="font-semibold text-[13px] text-stone-900 truncate cursor-pointer hover:text-[#8c3f23]"
                         >
                           {p?.model_name}
                         </h4>
                         {p?.sku_part_number && (
-                          <p className="text-[10px] font-mono text-[#75777e] truncate">
+                          <p className="text-[11px] font-mono text-stone-500 truncate mt-0.5">
                             SKU: {p.sku_part_number}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    {/* Assigned Role & Location */}
-                    <div className="bg-[#f7f9fc] border border-[#e6e8eb] rounded p-2.5 flex flex-col gap-1 text-[11px] mb-3">
+                    <div className="bg-stone-50 border border-stone-200/80 rounded-md p-2.5 flex flex-col gap-1.5 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#75777e]">Role:</span>
-                        <span className="font-bold text-[#05162e] truncate max-w-[170px]">
+                        <span className="text-stone-500">System Role</span>
+                        <span className="font-semibold text-stone-900 truncate max-w-[170px]">
                           {pp.system_role || 'General System Item'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#75777e]">Location:</span>
-                        <span className="font-mono text-[#005FB7] font-semibold truncate max-w-[170px]">
+                        <span className="text-stone-500">Location</span>
+                        <span className="font-mono text-[#8c3f23] font-semibold truncate max-w-[170px]">
                           {pp.location_tag || 'Unassigned'}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Card Bottom Actions */}
-                  <div className="pt-2 border-t border-[#e6e8eb] flex items-center justify-between">
+                  <div className="px-4 py-2.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
                     <button
+                      type="button"
                       onClick={() => p && setSelectedProductForModal(p)}
-                      className="text-[11px] font-bold text-[#005FB7] hover:underline flex items-center gap-1"
+                      className="text-xs font-semibold text-[#8c3f23] hover:underline flex items-center gap-1"
                     >
-                      <span className="material-symbols-outlined text-[14px]">visibility</span>
+                      <span className="material-symbols-outlined text-[15px]">visibility</span>
                       <span>Full Specs</span>
                     </button>
 
                     {!isReadOnly && (
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           onRemoveProduct(pp.id, p?.model_name || 'Hardware');
                         }}
-                        className="text-[11px] font-bold text-[#ba1a1a] hover:underline flex items-center gap-1"
+                        className="text-xs font-semibold text-rose-600 hover:underline flex items-center gap-1"
                       >
-                        <span className="material-symbols-outlined text-[14px]">link_off</span>
+                        <span className="material-symbols-outlined text-[15px]">link_off</span>
                         <span>Remove</span>
                       </button>
                     )}
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
         )}
       </div>
 
-      {/* 4. Full Specifications Modal */}
       {selectedProductForModal && (
         <ProductDetailsModal
           product={selectedProductForModal}

@@ -7,28 +7,33 @@ interface SidebarContextType {
   isCollapsed: boolean;
   toggleSidebar: () => void;
   setCollapsed: (collapsed: boolean) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (open: boolean) => void;
+  toggleMobile: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextType>({
   isCollapsed: false,
-  toggleSidebar: () => {},
-  setCollapsed: () => {},
+  toggleSidebar: () => { },
+  setCollapsed: () => { },
+  mobileOpen: false,
+  setMobileOpen: () => { },
+  toggleMobile: () => { },
 });
 
 const LOCAL_STORAGE_KEY = 'velocis_sidebar_collapsed';
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsedState] = useState<boolean>(false);
-  const [isHydrated, setIsHydrated] = useState<boolean>(false);
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
-  // 1. Initial Load from LocalStorage (Instant, Zero FLash)
+  // 1. Initial Load from LocalStorage (Instant, Zero Flash)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (stored !== null) {
         setIsCollapsedState(stored === 'true');
       }
-      setIsHydrated(true);
     }
   }, []);
 
@@ -80,7 +85,10 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
           {
             id: session.user.id,
             email: session.user.email,
-            full_name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+            full_name:
+              session.user.user_metadata?.full_name ||
+              session.user.email?.split('@')[0] ||
+              'User',
             sidebar_collapsed: newState,
           },
           { onConflict: 'id' }
@@ -99,8 +107,21 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     updateCollapsed(collapsed);
   };
 
+  const toggleMobile = () => {
+    setMobileOpen((prev) => !prev);
+  };
+
   return (
-    <SidebarContext.Provider value={{ isCollapsed, toggleSidebar, setCollapsed }}>
+    <SidebarContext.Provider
+      value={{
+        isCollapsed,
+        toggleSidebar,
+        setCollapsed,
+        mobileOpen,
+        setMobileOpen,
+        toggleMobile,
+      }}
+    >
       {children}
     </SidebarContext.Provider>
   );
